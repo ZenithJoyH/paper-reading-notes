@@ -18,3 +18,5 @@
 - [2026-10-30：KV生命周期、DCP组合、CPU协同解码与64卡评测](LLM推理研究与工程周报_2026-10-30.md)；论文笔记：[DualPace](论文笔记/2026-10-30/DualPace_summary.md)。
 
 - [2026-11-06：缓存组合一致性、配置受控评测与预测筛选](LLM推理研究与工程周报_2026-11-06.md)；论文笔记：[配置与缓存评测](论文笔记/2026-11-06/ConfigCacheEval_summary.md)、[InferaSim](论文笔记/2026-11-06/InferaSim_summary.md)。
+
+- [2026-11-13：突发后的缓存恢复、昇腾 PCP 正确性与跨节点推理](LLM推理研究与工程周报_2026-11-13.md)。论文笔记：[前缀缓存持续退化](论文笔记/2026-11-13/Bursts_That_Outlast_Themselves_Persistent_Degradation_in_Prefix-Cached_Agent_Serving_summary.md)、[Evolving Infra](论文笔记/2026-11-13/Evolving_Infra_Agent-Adaptive_LLM_Serving_at_Scale_summary.md)。
