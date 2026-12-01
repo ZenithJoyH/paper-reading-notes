@@ -20,3 +20,5 @@
 - [2026-11-06：缓存组合一致性、配置受控评测与预测筛选](LLM推理研究与工程周报_2026-11-06.md)；论文笔记：[配置与缓存评测](论文笔记/2026-11-06/ConfigCacheEval_summary.md)、[InferaSim](论文笔记/2026-11-06/InferaSim_summary.md)。
 
 - [2026-11-13：突发后的缓存恢复、昇腾 PCP 正确性与跨节点推理](LLM推理研究与工程周报_2026-11-13.md)。论文笔记：[前缀缓存持续退化](论文笔记/2026-11-13/Bursts_That_Outlast_Themselves_Persistent_Degradation_in_Prefix-Cached_Agent_Serving_summary.md)、[Evolving Infra](论文笔记/2026-11-13/Evolving_Infra_Agent-Adaptive_LLM_Serving_at_Scale_summary.md)。
+
+- [2026-11-20：默认缓存升级、双机部署对照、MonoKernel 与失效 KV 推测](LLM推理研究与工程周报_2026-11-20.md)。论文笔记：[双机 GB10 推理评测](论文笔记/2026-11-20/Benchmarking_LLM_Inference_on_Desktop-Scale_NVIDIA_Grace_Blackwell_Clusters_summary.md)、[Callo](论文笔记/2026-11-20/Callo_Serving_Cache-Miss_Requests_with_Speculative_Decoding_on_Invalidated_KV_under_Prefill-Decode_Disaggregation_summary.md)。
