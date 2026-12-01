@@ -55,4 +55,5 @@
 
 - [CUDA Graphs](CUDA_Graphs_summary.md) · 捕获、实例化、重放与分桶，含两轮 LLM decode 的 KV 页表更新及算子捕获边界。[NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/cuda-graphs.html)
 - [Fused Moe](Fused_Moe_summary.md) · 路由索引、Triton 融合边界及验证建议。[飞书原文](https://jwolpxeehx.feishu.cn/docx/K7FRdL98DoDqiPxJcGpcOhOqnOb)
+- [Mistral Large 4：DCP 操作、延迟权衡与多die适用条件](LLM推理研究与工程周报/LLM推理研究与工程周报_2026-10-30.md)：补充日期 2026-11-11，沿用周报第 2 节。
 - [vLLM 推理计算与通信库清单](vLLM_推理计算与通信库清单.md)：Attention、GEMM 与量化、MoE、通信、KV Cache 及底层编译工具，核对日期 2026-10-20。
