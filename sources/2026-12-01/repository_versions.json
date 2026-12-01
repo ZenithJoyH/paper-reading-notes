@@ -1,0 +1,70 @@
+{
+  "checked_on": "2026-12-01",
+  "scope": "public_source_metadata_only",
+  "sources": [
+    {
+      "id": "vllm_current",
+      "commit": "1abf1a896682b64bed20b8e3fe1f12eb3c056de8",
+      "committer_date": "2026-12-01T09:57:09Z",
+      "url": "https://github.com/vllm-project/vllm/commit/1abf1a896682b64bed20b8e3fe1f12eb3c056de8",
+      "historical_capture": "Verified on 2026-12-01; not retroactively assigned to earlier reading."
+    },
+    {
+      "id": "vllm_1020",
+      "commit": "6e780d14cdf0ea22bf91e199e4a355373cab37f3",
+      "committer_date": "2026-10-20T15:32:05Z",
+      "url": "https://github.com/vllm-project/vllm/commit/6e780d14cdf0ea22bf91e199e4a355373cab37f3",
+      "historical_capture": "Selected on 2026-12-01 as a dated comparison baseline; original 2026-10-20 capture not retained."
+    },
+    {
+      "id": "pytorch_current",
+      "commit": "981af40ec00d367d75f030ad95f513fd4268b2d2",
+      "committer_date": "2026-12-01T09:12:00Z",
+      "url": "https://github.com/pytorch/pytorch/commit/981af40ec00d367d75f030ad95f513fd4268b2d2",
+      "historical_capture": "Verified on 2026-12-01; not retroactively assigned to earlier reading."
+    },
+    {
+      "id": "superagent",
+      "commit": "8c32a9dc5d72c033816c6a8110b37f40cf94fba4",
+      "committer_date": "2026-10-31T12:06:31Z",
+      "url": "https://github.com/deepseek-ai/dsh-superagent-prototype/commit/8c32a9dc5d72c033816c6a8110b37f40cf94fba4",
+      "historical_capture": "Verified on 2026-12-01; not retroactively assigned to earlier reading."
+    },
+    {
+      "id": "flashmla",
+      "commit": "bfba1fdfafc28fd9eb9b8e91319033976339940c",
+      "committer_date": "2026-11-28T11:13:18Z",
+      "url": "https://github.com/deepseek-ai/FlashMLA/commit/bfba1fdfafc28fd9eb9b8e91319033976339940c",
+      "historical_capture": "Verified on 2026-12-01; not retroactively assigned to earlier reading."
+    },
+    {
+      "id": "deepgemm",
+      "commit": "09e7d8e7edfb12b84042526bff814844b2c1dbbf",
+      "committer_date": "2026-11-26T09:25:25Z",
+      "url": "https://github.com/deepseek-ai/DeepGEMM/commit/09e7d8e7edfb12b84042526bff814844b2c1dbbf",
+      "historical_capture": "Verified on 2026-12-01; not retroactively assigned to earlier reading."
+    },
+    {
+      "id": "tree1502",
+      "url": "https://github.com/flagos-ai/FlagTree/pull/1502",
+      "state": "open",
+      "merged": false,
+      "head": "5761314bbb50bfbd9923667f88dd704c020a07ac",
+      "checked_on": "2026-12-01"
+    },
+    {
+      "id": "gems1049",
+      "url": "https://github.com/flagos-ai/FlagGems-vllm/pull/1049",
+      "state": "open",
+      "merged": false,
+      "head": "eaffe7d33a92eff29ae2259c7a0703385767aee6",
+      "checked_on": "2026-12-01"
+    },
+    {
+      "id": "mpq",
+      "commit": "f18c817b2e1f03d2068454763a7188dfccd2b6b2",
+      "url": "https://github.com/poseidonchan/MPQ",
+      "checked_on": "2026-12-01"
+    }
+  ]
+}

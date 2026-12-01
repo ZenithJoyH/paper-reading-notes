@@ -19,7 +19,7 @@
 | DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation | [中文解读（含 MTP 对照）](DSpark_Confidence-Scheduled_Speculative_Decoding_with_Semi-Autoregressive_Generation_summary.md) | [arXiv 2607.05147v1](https://arxiv.org/abs/2607.05147v1) |
 | DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression | [模型架构分析（含 CED/CSA2 图解、890 B/token 推导与参考实现差异）](DeepSeek-V4.1-Flash_Pushing_the_Limits_of_KV_Cache_Compression_summary.md) | [技术报告](https://arxiv.org/html/2609.19969v1) |
 | GLM-5.4: Toward Generalized Coding with Our First Loop Transformer | [模型架构分析（共享层循环、门控更新、双路 KV 与索引复用）](GLM-5.4_Toward_Generalized_Coding_with_Our_First_Loop_Transformer_summary.md) | [Z.ai 官方发布文](https://z.ai/blog/glm-5.4) |
-| FlashAttention 全版本演进：v1 → v4，从 IO 感知到算法-硬件协同设计 | [按版本组织的学习笔记（v1 基础、v2 非矩阵运算与 online softmax）](FlashAttention_全版本演进_v1_v4_从_IO_感知到算法-硬件协同设计_summary.md) | [技术文章](https://chengenbao.github.io/notes/flashattention/) |
+| FlashAttention 全版本演进：v1 → v4，从 IO 感知到算法-硬件协同设计 | [按版本组织的学习笔记（v1 基础、v2 online softmax、v3 异步、Blackwell TMA/TMEM 背景）](FlashAttention_全版本演进_v1_v4_从_IO_感知到算法-硬件协同设计_summary.md) | [技术文章](https://chengenbao.github.io/notes/flashattention/) |
 
 ## 历史对话回补核对（2026-11-09）
 
@@ -31,10 +31,16 @@
 | [Super-agent](Super-agent_设计探索_迈向更自主的_Agent_系统_summary.md) | 补入常驻 Router、多个渠道与订阅直通、任务／Thread／Session 的关系、Router 三层上下文与未披露的压缩策略；另补已讨论的原型授权和状态管理细节 |
 | [Push-Based KV Transfer](Push-Based_KV_Transfer_to_Improve_TTFT_and_TPOT_for_Disaggregated_Inference_in_vLLM_summary.md) | 补全 QPS、客户端并发、max-num-seqs 的区别及 8 请求／秒×2 秒≈16 个在途请求的稳态例子 |
 | [RadiK](RadiK_Scalable_and_Optimized_GPU-Parallel_Radix_Top-K_Selection_summary.md) | 追问已收录：局部排名与重复值、24→7 次全局原子更新、10→2 次位置申请、两倍缓冲容量、共享内存竞争与硬件边界；未重复添加 |
-| [分层 KV 缓存性能建模](LLM推理研究与工程周报/原文/2026-10-14/2610.15366v1_summary.md)、[KV-Repurpose](LLM推理研究与工程周报/原文/2026-10-16/2610.13060v1_summary.md)、[BLIS](LLM推理研究与工程周报/原文/2026-10-16/2610.14255v1_summary.md)、[MultiAlloc](LLM推理研究与工程周报/原文/2026-10-16/2610.18642v1_summary.md) | 已检查，未在上述可读取聊天中发现这些论文另有未入档的追问解释 |
-| [HAWK](LLM推理研究与工程周报/论文笔记/2026-10-23/HAWK_summary.md)、[KVCompass](LLM推理研究与工程周报/论文笔记/2026-10-23/KVCompass_summary.md)、[DualPace](LLM推理研究与工程周报/论文笔记/2026-10-30/DualPace_summary.md)、[配置与缓存评测](LLM推理研究与工程周报/论文笔记/2026-11-06/ConfigCacheEval_summary.md)、[InferaSim](LLM推理研究与工程周报/论文笔记/2026-11-06/InferaSim_summary.md) | 已检查，相关聊天只有周报生成与结果汇总，未发现额外追问遗漏 |
+| [分层 KV 缓存性能建模](LLM推理研究与工程周报/原文/2026-10-14/Compositional_Performance_Modeling_of_LLM_Inference_Clusters_with_Hierarchical_KV_Caching_summary.md)、[KV-Repurpose](LLM推理研究与工程周报/原文/2026-10-16/KV-Repurpose_A_Testbed_for_Evaluating_Non-Prefix_KV-Cache_Reuse_summary.md)、[BLIS](LLM推理研究与工程周报/原文/2026-10-16/Simulate_Before_You_Scale_High-Fidelity_LLM_Inference_Planning_Without_GPUs_summary.md)、[MultiAlloc](LLM推理研究与工程周报/原文/2026-10-16/MultiAlloc_Budget-Aware_Precision_Allocation_for_KV_Cache_Quantization_summary.md) | 已检查，未在上述可读取聊天中发现这些论文另有未入档的追问解释 |
+| [HAWK](LLM推理研究与工程周报/论文笔记/2026-10-23/HAWK_Heterogeneity-Aware_KV_Cache_Transfer_for_Efficient_GPU-NPU_Phase-Disaggregated_LLM_Inference_summary.md)、[KVCompass](LLM推理研究与工程周报/论文笔记/2026-10-23/KVCompass_A_Discovery_Plane_for_Internet-Scale_Prefix_Cache_Sharing_in_LLM_Serving_summary.md)、[DualPace](LLM推理研究与工程周报/论文笔记/2026-10-30/DualPace_Decoupled_Scheduling_and_Cooperative_GPU-CPU_Decoding_for_LLM_Serving_summary.md)、[配置与缓存评测](LLM推理研究与工程周报/论文笔记/2026-11-06/A_Controlled_Experimental_Evaluation_of_Configuration_and_Cache_Architecture_in_LLM_Serving_Engines_summary.md)、[InferaSim](LLM推理研究与工程周报/论文笔记/2026-11-06/ROCm_InferaSim_Cut_LLM_Serving_Trial_Costs_and_Deploy_the_Best_Configuration_summary.md) | 已检查，相关聊天只有周报生成与结果汇总，未发现额外追问遗漏 |
 
 另将“自适应验证究竟省什么、为何接受长度下降仍可加速”的流程和 3.4／10ms 与 3.1／7ms 教学例子补入 [2026-10-16 周报第 3 节](LLM推理研究与工程周报/LLM推理研究与工程周报_2026-10-16.md)。该文章已有周报解读，沿用原位置；教学计算与作者实测分别标注。
+
+## 本次回补核对（2026-12-01）
+
+本次针对量化、GPU/NPU、Sparse MLA、Fused MoE、FlashAttention、GLM-5.4 与 DeepSeek-V4.1 七个聊天定向核对。Sparse MLA 的全部 13 个回合、FlashAttention 的全部 11 个回合已补查；不是对全部历史聊天和实验的全量复验。量化、GPU/NPU 和 Sparse MLA 已形成项目内专题，已有 GLM 与 DeepSeek 追问解释继续保留在原笔记中。Fused MoE、Sparse MLA 的云端正文已只读核对。
+
+历史窗口另补回 MPQ 单篇论文及 MiniMax-M3.1-Flash 工程记录；源版本、访问恢复与后续验证状态集中在[持续跟踪表](阅读回补与验证跟踪.md)，此前 11-09 的核对记录保留为历史快照。
 
 ## RadiK 笔记内容
 
@@ -56,4 +62,17 @@
 - [CUDA Graphs](CUDA_Graphs_summary.md) · 捕获、实例化、重放与分桶，含两轮 LLM decode 的 KV 页表更新及算子捕获边界。[NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/cuda-graphs.html)
 - [Fused Moe](Fused_Moe_summary.md) · 路由索引、Triton 融合边界及验证建议。[飞书原文](https://jwolpxeehx.feishu.cn/docx/K7FRdL98DoDqiPxJcGpcOhOqnOb)
 - [Mistral Large 4：DCP 操作、延迟权衡与多die适用条件](LLM推理研究与工程周报/LLM推理研究与工程周报_2026-10-30.md)：补充日期 2026-11-11，沿用周报第 2 节。
-- [vLLM 推理计算与通信库清单](vLLM_推理计算与通信库清单.md)：Attention、GEMM 与量化、MoE、通信、KV Cache 及底层编译工具，核对日期 2026-10-20。
+- [vLLM 推理计算与通信库清单](vLLM_推理计算与通信库清单.md)：Attention、GEMM 与量化、MoE、通信、KV Cache 及底层编译工具，初读 2026-10-20，2026-12-01 补固定来源与范围。
+
+- [大模型量化方法与粒度](大模型量化方法与粒度_summary.md)：量化对象、PTQ/QAT、格式、算法，以及 per-channel/per-token/group 的张量例子。
+- [GPGPU 与 NPU 架构及矩阵乘法示例](GPGPU_与_NPU_架构及矩阵乘法示例_summary.md)：用同一 2×2 矩阵比较线程指令与脉动阵列；附项目内离线交互演示。
+- [Sparse MLA 计算原理与 MQA/DSA 关系及优化方向](Sparse_MLA_计算原理_与_MQA_DSA_关系及优化方向_summary.md)：KV 压缩、投影吸收、稀疏选择、融合与版本边界。
+
+## 文档盘点与维护
+
+- [2026-12-01 项目文档盘点与缺口清单](项目文档盘点与缺口清单_2026-12-01.md)：保留原有 47 份 Markdown 的盘点，并登记本次修复结果与来源仍待公开的事项。
+
+- [资料来源与版本记录](资料来源与版本记录.md)：固定 commit/revision、模型元数据与历史快照边界。
+- [阅读回补与验证跟踪](阅读回补与验证跟踪.md)：归档修复、来源待核与跨期验证状态。
+- [历史检索窗口补查](LLM推理研究与工程周报/历史检索窗口补查_2026-12-01.md)：精确窗口、补回条目、排除理由与迁移衔接。
+- [文档检查脚本](scripts/check_documents.py)：本地链接、JSON 与历史窗口检查；运行 `python3 scripts/check_documents.py`。

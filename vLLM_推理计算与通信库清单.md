@@ -1,6 +1,8 @@
 # vLLM 推理计算与通信库清单
 
-核对日期：2026-10-20。依据 vLLM 官方 `latest` 文档和 `main` 源码；以 NVIDIA GPU 为重点，补充 AMD ROCm。主线已集成不代表用户所用发行版已包含，也不代表一次推理会调用全部组件。本文整理主要计算与通信生态，不是完整 Python 依赖树；未检查用户的实际部署环境。
+初次核对日期：2026-10-20。2026-12-01 补核依赖与关键入口，固定日期对照基线为 `6e780d14cdf0ea22bf91e199e4a355373cab37f3`；原 10-20 取材 HEAD 未保存，不能保证与该基线完全相同。官方滚动文档仍作阅读入口；以 NVIDIA GPU 为重点，补充 AMD ROCm。主线已集成不代表用户所用发行版已包含，也不代表一次推理会调用全部组件。本文整理主要计算与通信生态，不是完整 Python 依赖树；未检查用户的实际部署环境。
+
+版本选择、固定链接与核对范围见[资料来源与版本记录](资料来源与版本记录.md)。按硬件和模型自动选择的具体优先级应以固定版本的选择器及实际启动日志为准。
 
 ## 1. 先区分库、内核、量化方案
 
@@ -10,7 +12,7 @@
 - **量化算法与数据格式**：AWQ、GPTQ、FP8、NVFP4、MXFP4 等，决定权重和激活如何表示；执行计算还需要选择合适的内核。
 - **量化工具**：LLM Compressor、Model Optimizer、Quark 等，主要用于准备模型。模型由哪个工具量化，与推理时调用哪个 GEMM 库，是两个问题。
 
-官方量化说明将格式、工具和执行支持放在同一生态中介绍；具体执行实现可以从 [Linear 内核导出源码](https://github.com/vllm-project/vllm/blob/main/vllm/model_executor/kernels/linear/__init__.py)和[量化文档](https://docs.vllm.ai/en/latest/features/quantization/)交叉核对。
+官方量化说明将格式、工具和执行支持放在同一生态中介绍；具体执行实现可以从 [Linear 内核导出源码](https://github.com/vllm-project/vllm/blob/6e780d14cdf0ea22bf91e199e4a355373cab37f3/vllm/model_executor/kernels/linear/__init__.py)和[量化文档](https://docs.vllm.ai/en/latest/features/quantization/)交叉核对。
 
 ## 2. Attention：计算注意力
 
@@ -24,9 +26,9 @@
 | CUTLASS MLA | 基于 CUTLASS 的 MLA 实现 | 当前有针对 Blackwell 的后端；CUTLASS 本身还用于其他算子 |
 | AITER Attention | AMD GPU 上的注意力实现 | ROCm 平台，官方列出 `ROCM_AITER_FA`、`ROCM_AITER_UNIFIED_ATTN` 等后端 |
 
-Attention 后端由模型数据类型、KV Cache 格式、head size、GPU 架构、mask 和并行功能等共同决定。当前文档的标准 Attention 自动选择顺序在 Ampere／Hopper 上优先 FlashAttention，在 SM10.x Blackwell 上优先 FlashInfer，但特殊配置和版本可能改变结果。MLA 的 prefill 与 decode 还可分别选择实现。
+Attention 后端由模型数据类型、KV Cache 格式、head size、GPU 架构、mask 和并行功能等共同决定。自动选择不只有 GPU 代际这一条条件。固定基线的文档还对兼容的多模态前缀配置优先使用 Triton/FlashAttention 或 Triton/FlashInfer 复合路径；具体选择器、模型形状和实际批次仍需核对，不能把某个普通文本路径的优先级推广到全部配置。MLA 的 prefill 与 decode 还可分别选择实现。
 
-来源：[Attention 后端与功能表](https://docs.vllm.ai/en/latest/design/attention_backends/)、[CUDA 依赖清单](https://github.com/vllm-project/vllm/blob/main/requirements/cuda.txt)。
+来源：[Attention 后端与功能表](https://docs.vllm.ai/en/latest/design/attention_backends/)、[CUDA 依赖清单](https://github.com/vllm-project/vllm/blob/6e780d14cdf0ea22bf91e199e4a355373cab37f3/requirements/cuda.txt)。
 
 ## 3. GEMM、量化 Linear 与专家计算
 
@@ -45,9 +47,9 @@ GEMM 即通用矩阵乘。Transformer 的 QKV 投影、输出投影、MLP 和 Mo
 | **bitsandbytes** | 低比特加载与计算 | vLLM 支持的可选量化集成，涉及 4-bit／8-bit；不意味着所有量化模型都通过它执行 |
 | **AITER** | AMD 上的 GEMM、融合 MoE 和其他算子 | ROCm 的重要优化库；不能把 NVIDIA 的 DeepGEMM／Marlin 支持直接套到 AMD |
 
-来源：[融合 MoE 功能表](https://docs.vllm.ai/en/latest/design/moe_kernel_features/)、[Linear 内核源码](https://github.com/vllm-project/vllm/blob/main/vllm/model_executor/kernels/linear/__init__.py)、[构建脚本](https://github.com/vllm-project/vllm/blob/main/CMakeLists.txt)、[DeepGEMM 上游](https://github.com/deepseek-ai/DeepGEMM)、[量化文档](https://docs.vllm.ai/en/latest/features/quantization/)。
+来源：[融合 MoE 功能表](https://docs.vllm.ai/en/latest/design/moe_kernel_features/)、[Linear 内核源码](https://github.com/vllm-project/vllm/blob/6e780d14cdf0ea22bf91e199e4a355373cab37f3/vllm/model_executor/kernels/linear/__init__.py)、[构建脚本](https://github.com/vllm-project/vllm/blob/6e780d14cdf0ea22bf91e199e4a355373cab37f3/CMakeLists.txt)、[DeepGEMM 上游](https://github.com/deepseek-ai/DeepGEMM)、[量化文档](https://docs.vllm.ai/en/latest/features/quantization/)。
 
-特别注意：当前 vLLM 的 [DeepGEMM 构建配置](https://github.com/vllm-project/vllm/blob/main/cmake/external_projects/deepgemm.cmake)使用固定提交的 `vllm-project/DeepGEMM`，并打包到 `vllm/third_party/deep_gemm/`。因此，不能用 `pip list` 是否出现独立 DeepGEMM 包来判定是否启用，也不能把上游最新版的全部能力视为当前 vLLM 的能力。
+特别注意：当前 vLLM 的 [DeepGEMM 构建配置](https://github.com/vllm-project/vllm/blob/6e780d14cdf0ea22bf91e199e4a355373cab37f3/cmake/external_projects/deepgemm.cmake)使用固定提交的 `vllm-project/DeepGEMM`（该基线 pin 为 `727f847082d2e7946f70dc02b94949db206310d3`），并打包到 `vllm/third_party/deep_gemm/`。因此，不能用 `pip list` 是否出现独立 DeepGEMM 包来判定是否启用，也不能把上游最新版的全部能力视为当前 vLLM 的能力。
 
 ## 4. 内核编程与基础运行环境
 
@@ -62,7 +64,7 @@ GEMM 即通用矩阵乘。Transformer 的 QKV 投影、输出投影、MLP 和 Mo
 
 当前主线还出现 `quack-kernels`，CUDA 依赖注释说明其用于 MSA。它属于特定模型／算子路径，可作为扩展项跟踪，不应列为所有推理请求必经组件。
 
-来源：[CUDA 依赖](https://github.com/vllm-project/vllm/blob/main/requirements/cuda.txt)、[ROCm 依赖](https://github.com/vllm-project/vllm/blob/main/requirements/rocm.txt)、[构建脚本](https://github.com/vllm-project/vllm/blob/main/CMakeLists.txt)。
+来源：[CUDA 依赖](https://github.com/vllm-project/vllm/blob/6e780d14cdf0ea22bf91e199e4a355373cab37f3/requirements/cuda.txt)、[ROCm 依赖](https://github.com/vllm-project/vllm/blob/6e780d14cdf0ea22bf91e199e4a355373cab37f3/requirements/rocm.txt)、[构建脚本](https://github.com/vllm-project/vllm/blob/6e780d14cdf0ea22bf91e199e4a355373cab37f3/CMakeLists.txt)。
 
 ## 5. 分布式通信：移动激活与专家 token
 
@@ -76,7 +78,7 @@ GEMM 即通用矩阵乘。Transformer 的 QKV 投影、输出投影、MLP 和 Mo
 
 **DeepEP 与 DeepGEMM 最容易混淆：前者主要解决 token 如何送达专家，后者主要解决专家如何计算。** 典型模块化 MoE 可以组合 DeepEP 与 DeepGEMM／Triton／CUTLASS，但两者并非绑定关系。当前也有把通信和专家计算融合的 Mega MoE 路径，因此上述划分描述主要职责，不是宣称所有实现都严格拆成独立阶段。
 
-来源：[专家并行部署](https://docs.vllm.ai/en/latest/serving/expert_parallel_deployment/)、[MoE 内核与通信兼容表](https://docs.vllm.ai/en/latest/design/moe_kernel_features/)、[PyNcclCommunicator 源码](https://github.com/vllm-project/vllm/blob/main/vllm/distributed/device_communicators/pynccl.py)、[DeepGEMM Mega MoE](https://github.com/deepseek-ai/DeepGEMM#mega-moe)。
+来源：[专家并行部署](https://docs.vllm.ai/en/latest/serving/expert_parallel_deployment/)、[MoE 内核与通信兼容表](https://docs.vllm.ai/en/latest/design/moe_kernel_features/)、[PyNcclCommunicator 源码](https://github.com/vllm-project/vllm/blob/6e780d14cdf0ea22bf91e199e4a355373cab37f3/vllm/distributed/device_communicators/pynccl.py)、[DeepGEMM Mega MoE](https://github.com/deepseek-ai/DeepGEMM#mega-moe)。
 
 ## 6. KV Cache 传输、复用与卸载
 
@@ -103,7 +105,7 @@ NIXL、Mooncake、LMCache 不宜视作完全相同层级的互斥替代品。例
 | AMD Quark | AMD 量化工具链 | 与 ROCm 生态相关，当前 ROCm 依赖包含 `amd-quark` |
 | AutoAWQ／GPTQModel | AWQ／GPTQ 相关工具链 | AWQ／GPTQ 是算法与格式生态；运行时可能选中 Marlin、Machete 等实现 |
 
-来源：[量化官方文档](https://docs.vllm.ai/en/latest/features/quantization/)、[ROCm 依赖](https://github.com/vllm-project/vllm/blob/main/requirements/rocm.txt)。
+来源：[量化官方文档](https://docs.vllm.ai/en/latest/features/quantization/)、[ROCm 依赖](https://github.com/vllm-project/vllm/blob/6e780d14cdf0ea22bf91e199e4a355373cab37f3/requirements/rocm.txt)。
 
 ## 8. 如何把清单对应到一次实际部署
 

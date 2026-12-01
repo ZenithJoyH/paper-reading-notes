@@ -4,7 +4,7 @@
 
 - 作者：Hang Gu、Teng Wang、Zhendong Zheng、Qianyu Cheng、Wenqi Lou、Lei Gong、Xi Li、Xuehai Zhou；中国科学技术大学及苏州高等研究院。
 - arXiv:2611.27604v1，2026-11-20 13:33:57 UTC，北京时间11-20 21:33:57，2026年预印本。
-- [版本记录](https://arxiv.org/abs/2611.27604) · [在线全文](https://arxiv.org/html/2611.27604v1) · [作者代码入口](https://anonymous.4open.science/r/isomoe-artifact-9C21/)。匿名站只返回页面壳，README读取失败；未确认文件内容、可固定commit或原始日志。此处不能把“作者声称公开”写成“本次已审计代码”。
+- [版本记录](https://arxiv.org/abs/2611.27604) · [在线全文](https://arxiv.org/html/2611.27604v1) · [作者代码入口](https://anonymous.4open.science/r/isomoe-artifact-9C21/)。2026-12-01 复查匿名入口仍仅取得 HTTP 200 页面壳，未读到 README；未确认文件内容、可固定commit或原始日志。此处不能把“作者声称公开”写成“本次已审计代码”。
 - 阅读日期：2026-11-27；返回[本期周报](../../LLM推理研究与工程周报_2026-11-27.md)。
 
 ## 研究背景与动机

@@ -6,6 +6,8 @@
 - **来源**：[论文](https://arxiv.org/abs/2610.14255v1)；[代码v0.9.2](https://github.com/inference-sim/inference-sim/releases/tag/v0.9.2)，commit cc395403467a8556b36794e6610b599c8e74b2da。
 - 34页PDF已提取，重点核对实验、局限及附录G/I/J。没有独立真机复现。
 
+本地原文：[PDF](2610.14255v1.pdf)、[提取文本](2610.14255v1.txt)；返回[所属周报](../../LLM推理研究与工程周报_2026-10-16.md)。
+
 ## 研究背景与动机
 路由、准入、KV容量、连续批处理和到达过程耦合。更高命中可能导致热点，太迟丢弃可能让关键请求排长队。逐个真机搜索参数成本高。
 
@@ -23,7 +25,7 @@ BLIS用解析基础项加全局拟合系数预测step时延，确定性离散事
 - 搜索验证另外使用vLLM0.22.1/BF16。Llama2-70B，5rps、5000请求、566/247 tokens，TP4单实例4H100、maxseq64：mean TTFT预测46ms、实测96ms，≤300ms SLO通过。
 - Qwen3-14B、4H100，2k/128、30% critical/70% sheddable：critical TTFT P90最高-82%，shed率+6.8个百分点、throughput-14%。具体rps、policy实验精度和固定llm-d commit未逐一披露。
 - Qwen3-14B、2H100 TP1实例，reasoning1k/1.5k：0.7rps soft ceiling使E2E P50-48%；1.2rps却TTFT+88%、E2E+30%，TPOT-32%。不能只看单一指标。
-- 准入plugin目录可读，soft-ceiling路径本次工具INVALID_ARGUMENT，未独立确认其合入状态；论文称已合入。
+- 初次读取时 soft-ceiling 路径因工具 INVALID_ARGUMENT 未能核对。2026-12-01 已读取[固定目录说明](https://github.com/llm-d/llm-d-router/blob/51d09ec16ba7ee0110aff0cb3b4e7f7849872021/pkg/epp/framework/plugins/flowcontrol/usagelimits/softreflectiveceiling/README.md)：实现可访问，限制的是 dispatch 而非 admission，请求仍可留在队列；本次没有运行策略或验证论文收益。
 
 ## 局限性
 准确性主要单实例，跨机绝对误差未验证。通信缺拓扑、争用与抖动；EP all-to-all、PP/P-D、推测、MLA/SSM、国产硬件覆盖不足。Vidur等基线适用范围/抽样/输入转换不同，不能把全部差异归于模型优劣。版本调度语义漂移会让旧系数失效。

@@ -1,8 +1,10 @@
 # Fused Moe
 
-这份笔记对应飞书《Fused Moe》。原文第 1.1 节给出了从 Router 到加权 Combine 的完整逻辑流程，第 1.1.1 节指出了逐 expert 启动 kernel、中间张量读写、小 GEMM 及 scatter/gather 的开销。第 1.2 节目前放了一张传统路径的对照图，可以在这里补上实际的融合路径和张量形状。[飞书原文第 1.2 节](https://jwolpxeehx.feishu.cn/docx/K7FRdL98DoDqiPxJcGpcOhOqnOb#J9sXdJ7wqoFcp6xpMd0ctQ6wn9c)
+这份笔记对应飞书《Fused Moe》，整理从 Router 到加权 Combine 的逻辑流程，并用 vLLM v0.11.2 的单卡 BF16 Triton 路径说明张量形状、路由索引和实际融合边界。逐 expert 启动 kernel、中间张量读写、小 GEMM 及 scatter/gather 是理解该实现的基线开销。[飞书原文第 1.2 节](https://jwolpxeehx.feishu.cn/docx/K7FRdL98DoDqiPxJcGpcOhOqnOb#J9sXdJ7wqoFcp6xpMd0ctQ6wn9c)
 
-## 1.1 补上路由的输入输出
+2026-12-01 已只读回读飞书第 1.2.1 节及 Top-2 示例，确认融合流程、张量形状和索引示例仍在正文中。本地保持同一单卡 BF16 Triton 范围；下文性能与正确性部分是验证建议，不是实测记录。
+
+## 1.1 路由的输入输出
 
 设 `T` 为 token 数，`H` 为 hidden size，`I` 为单个 expert 的中间维度，`E` 为 routed expert 数，`K` 为每 token 选择的 expert 数。Router 从 `X[T,H]` 得到 logits `[T,E]`。路由阶段产出 `topk_ids[T,K]` 和 `topk_weights[T,K]`，分别决定每条路由去哪一个 expert，以及结果以哪个权重参与合并。打分、选择和重归一化规则由模型决定。下面的公式对应采用输出加权的 SwiGLU expert。
 
@@ -13,7 +15,7 @@ y[t]   = Σ_j topk_weights[t,j] × f_{topk_ids[t,j]}(x[t])
 
 第 1.1.1 节的基线可以明确写成「按 expert 循环启动独立 GEMM 的朴素实现」。单个 expert 的 GEMM 行数取决于它在当前批次收到的路由数。单卡上的 dispatch 可以通过复制激活实现，也可以生成索引让 GEMM 间接读取激活。开启 Expert Parallel（EP）后，还要交代 expert 所在 rank、跨卡 dispatch/combine 以及本地专家计算各自的边界。[vLLM 模块化 Fused MoE 设计](https://docs.vllm.ai/en/latest/design/fused_moe_modular_kernel/)
 
-## 1.2 用一条实现说明 Fused 到了哪里
+## 1.2 Triton 路径的融合边界
 
 以下选用 **vLLM v0.11.2 的普通 Triton 路径**举例，假设单卡、BF16、SwiGLU、router 权重在 expert 输出端施加。形状以一次处理的 token 为单位。`fused_experts` 阶段接收现成的 `topk_ids` 和 `topk_weights`。[Triton 路径调用顺序](https://github.com/vllm-project/vllm/blob/v0.11.2/vllm/model_executor/layers/fused_moe/fused_moe.py)
 
@@ -39,7 +41,7 @@ y[t]   = Σ_j topk_weights[t,j] × f_{topk_ids[t,j]}(x[t])
 
 例如 expert 2 的 `r=5` 在 GEMM1 读取 `X[5//2]`，也就是 token 2。GEMM2 读取该路由自身的中间结果，在写回 `[2,1,:]` 前乘 `topk_weights[2,1]`。每个 token 的两个槽位最后相加。这个例子只有 6 条有效路由，占 12 个对齐槽位的一半。这个比例描述 M 维槽位利用率，实际耗时还取决于 tile、掩码和 kernel 调度。[Triton GEMM 索引实现](https://github.com/vllm-project/vllm/blob/v0.11.2/vllm/model_executor/layers/fused_moe/fused_moe.py)
 
-## 可补一小节性能与正确性验证
+## 性能与正确性验证建议
 
 - **性能**。分别取小批 decode 和大批 prefill 的实际路由，记录 `T`、`E/K/H/I`、dtype、每个 expert 的路由计数。分段统计路由整理、GEMM1、SwiGLU、GEMM2、规约耗时，并报告 MoE 总耗时。比较均匀和偏斜路由时同时给出 M 维对齐前后的有效行数。跑 EP 时再记录通信耗时和各 rank 的负载。
 - **正确性**。固定同一组 `topk_ids`、`topk_weights` 和专家权重，以逐 expert 计算再按 token 加权求和作为参考。至少覆盖 `K>1`、同一 token 的两条路由权重不同、空 expert、尾块 padding 以及路由偏斜。扩到量化时补上权重及两段激活 scale 的布局、累加 dtype 和误差口径。

@@ -1,6 +1,6 @@
 # CUDA Graphs
 
-基于 NVIDIA《CUDA Programming Guide》的 CUDA Graphs 章节整理。LLM decode 部分使用简化的教学例子。
+基于 NVIDIA《CUDA Programming Guide》的 CUDA Graphs 章节整理。LLM decode 部分使用简化的教学例子。资料复核日期为 2026-12-01；历史取材提交未保存，本次固定 vLLM `1abf1a896682b64bed20b8e3fe1f12eb3c056de8` 与 PyTorch `981af40ec00d367d75f030ad95f513fd4268b2d2` 作为捕获与重放约束的复查基线。固定源码及核对范围见[版本记录](资料来源与版本记录.md)。
 
 ## CUDA Graph 记录什么
 

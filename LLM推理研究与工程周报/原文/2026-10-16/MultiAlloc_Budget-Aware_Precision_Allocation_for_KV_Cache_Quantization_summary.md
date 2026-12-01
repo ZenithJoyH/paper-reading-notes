@@ -6,6 +6,8 @@
 - **来源**：[论文](https://arxiv.org/abs/2610.18642v1)；[代码](https://github.com/RL-MIND/MultiAlloc)，本次页面commit ae2451cff712224223defd701d8423ebc72d4fed，早于论文。
 - 20页PDF已提取。为本期备选阅读笔记，没有列为周报主项，也没有独立真机复现。
 
+本地原文：[PDF](2610.18642v1.pdf)、[提取文本](2610.18642v1.txt)；返回[所属周报](../../LLM推理研究与工程周报_2026-10-16.md)。
+
 ## 研究背景与动机
 KV量化的有限预算可以用于提高敏感层bit-width，也可以保留少量重要tokens。只比较平均bit数可能忽略scale、保留tokens与residual的开销。
 

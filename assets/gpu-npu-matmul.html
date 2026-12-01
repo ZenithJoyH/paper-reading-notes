@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPU 与 NPU 矩阵乘法教学演示</title>
+<style>:root{--foreground:#18222f;--border:#c9d3df;--viz-series-1:#176eb5;--font-size-base:16px;font:16px/1.65 system-ui,sans-serif;color:#18222f;background:#f6f8fb}body{max-width:1060px;margin:32px auto;padding:0 24px}h1{font-size:1.5rem}h3{margin:.3rem 0}.viz-row{display:flex;flex-wrap:wrap}.viz-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.btn{padding:8px 14px;border:1px solid #a9b8c9;border-radius:6px;background:white;color:#18222f;cursor:pointer}.btn:disabled{opacity:.45;cursor:default}.btn-primary{background:#176eb5;color:white}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:7px;border-bottom:1px solid #dce3eb}.text-small{font-size:.85rem;color:#526175}.tabular-nums{font-variant-numeric:tabular-nums}section{padding:14px;background:white;border:1px solid #dce3eb;border-radius:8px}code{font-family:ui-monospace,monospace}</style></head><body>
+<h1>同一个 2×2 矩阵乘法的两种组织方式</h1><p>左侧为朴素 SIMT 算术路径，右侧为输出驻留脉动阵列。两侧步骤不代表相同时间，不用于比较性能。</p>
+<div id="matmul-architecture">
+  <div class="viz-row tabular-nums mm-inputs">
+    <span>A = [1, 2; 3, 4]</span><span>B = [5, 6; 7, 8]</span><span>C = A × B</span>
+  </div>
+  <div class="viz-controls">
+    <button type="button" class="btn" id="mm-prev">上一步</button>
+    <button type="button" class="btn btn-primary" id="mm-next">下一步</button>
+    <span id="mm-stage" class="tabular-nums" aria-live="polite"></span>
+    <span class="text-small">独立时序 · 非速度对照</span>
+  </div>
+  <div class="mm-panels">
+    <section aria-label="GPU 通用算术路径">
+      <h3>GPU · 4 个活跃线程</h3>
+      <div class="mm-command"><span class="text-small">当前伪指令</span><code id="mm-gcmd"></code></div>
+      <div class="mm-path" id="mm-gpath"></div>
+      <div class="mm-group">同一 warp · 同一条指令</div>
+      <table class="table table-sm tabular-nums">
+        <thead><tr><th>线程 → 输出</th><th>rA</th><th>rB</th><th>rC</th></tr></thead>
+        <tbody id="mm-registers"></tbody>
+      </table>
+      <div class="mm-result tabular-nums" id="mm-gout"></div>
+      <div id="mm-gdetail" class="text-small mm-detail"></div>
+    </section>
+    <section aria-label="NPU 输出驻留脉动阵列">
+      <h3>NPU · 2 × 2 乘加阵列</h3>
+      <div class="mm-command"><span class="text-small">引擎控制</span><code id="mm-ncmd"></code></div>
+      <div class="mm-path" id="mm-npath"></div>
+      <div id="mm-array"></div>
+      <div class="mm-result tabular-nums" id="mm-nout"></div>
+      <div id="mm-ndetail" class="text-small mm-detail"></div>
+    </section>
+  </div>
+</div>
+<style>
+#matmul-architecture {color:var(--foreground);display:grid;gap:calc(var(--font-size-base) * 1);font-weight:400;}
+#matmul-architecture .mm-inputs {gap:calc(var(--font-size-base) * 1.5);padding-right:90px;}
+#matmul-architecture .mm-panels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--font-size-base) * 1.5);}
+#matmul-architecture section {min-width:0;display:flex;flex-direction:column;gap:calc(var(--font-size-base) * .5);}
+#matmul-architecture h3 {font-weight:500;}
+#matmul-architecture .mm-command {display:flex;flex-direction:column;gap:calc(var(--font-size-base) * .25);min-height:calc(var(--font-size-base) * 4);}
+#matmul-architecture code {overflow-wrap:anywhere;color:var(--foreground);}
+#matmul-architecture .mm-path {min-height:calc(var(--font-size-base) * 3);display:flex;align-items:center;}
+#matmul-architecture .mm-group {color:var(--foreground);padding:calc(var(--font-size-base) * .5) 0;border-bottom:1px solid var(--border);}
+#matmul-architecture th {font-weight:500;}
+#matmul-architecture td,#matmul-architecture th {text-align:center;}
+#matmul-architecture td:first-child,#matmul-architecture th:first-child {text-align:left;}
+#matmul-architecture .mm-hot {background:color-mix(in srgb,var(--viz-series-1) 15%,transparent);}
+#matmul-architecture .mm-result {margin-top:auto;padding-top:calc(var(--font-size-base) * .5);}
+#matmul-architecture .mm-detail {min-height:calc(var(--font-size-base) * 4);}
+#matmul-architecture #mm-array {min-width:0;}
+#matmul-architecture .mm-svg {display:block;width:100%;}
+#matmul-architecture .mm-svg text {fill:var(--foreground);font-size:12px;font-weight:400;}
+#matmul-architecture .mm-svg .mm-wire {stroke:var(--border);stroke-width:1.5;fill:none;}
+#matmul-architecture .mm-svg .mm-live {stroke:var(--viz-series-1);stroke-width:2;}
+#matmul-architecture .mm-svg .mm-pe {fill:transparent;stroke:var(--border);stroke-width:1;}
+#matmul-architecture .mm-svg .mm-pe-active {fill:color-mix(in srgb,var(--viz-series-1) 14%,transparent);stroke:var(--border);stroke-width:1;}
+@media(max-width:620px){#matmul-architecture .mm-panels{grid-template-columns:minmax(0,1fr);}#matmul-architecture .mm-command{min-height:0;}#matmul-architecture .mm-detail{min-height:0;}}
+</style>
+<script>
+(() => {
+  const root=document.getElementById('matmul-architecture');
+  const el=id=>root.querySelector('#'+id);
+  const A=[[1,2],[3,4]],B=[[5,6],[7,8]],C=[[19,22],[43,50]];
+  const labels=['初始化','读入 / 装入','读入 / 启动','乘加 / 节拍 1','读入 / 节拍 2','读入 / 节拍 3','乘加 / 节拍 4','写回'];
+  const gcmd=['MOV rC, 0','LD rA, A[i,0]','LD rB, B[0,j]','FMA rC, rA, rB, rC','LD rA, A[i,1]','LD rB, B[1,j]','FMA rC, rA, rB, rC','ST C[i,j], rC'];
+  const ncmd=['CLEAR / CONFIG','DMA_LOAD A_tile, B_tile','MATMUL A_tile, B_tile → C_tile','阵列执行中 · 节拍 1','阵列执行中 · 节拍 2','阵列执行中 · 节拍 3','阵列执行中 · 节拍 4','DMA_STORE C_tile'];
+  const gd=['4 个线程各保留自己的寄存器。','同一 LD 指令，4 个线程按各自地址读取 A。','同一 LD 指令，4 个线程按各自地址读取 B。','4 个线程并行执行第一轮乘加。','rA 更新为下一轮数据；rC 保留部分和。','rB 更新为下一轮数据；rC 保留部分和。','同一 FMA 指令，4 个线程完成第二轮乘加。','各线程把 rC 写到自己负责的输出地址。'];
+  const nd=['每个 PE 的本地累加寄存器清零。','A、B 整块进入片上缓冲区。','启动矩阵引擎；输入按行、列错位注入。','只有 PE₁₁ 收到第一对匹配输入。','1 向右传、5 向下传；3 个 PE 同时乘加。','3 向右传、6 向下传；3 个 PE 同时乘加。','右下角完成；所有部分和一直保存在本地。','收集本地累加结果，经片上缓冲写回。'];
+  let step=0;
+  const saved=window.openai?.widgetState?.privateContent;
+  if(Number.isInteger(saved?.step))step=Math.max(0,Math.min(7,saved.step));
+  const ns='http://www.w3.org/2000/svg';
+  const make=(tag,attrs={},text)=>{const x=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,v);if(text!==undefined)x.textContent=text;return x;};
+  function drawArray(){
+    const host=el('mm-array'),w=host.getBoundingClientRect().width||330;
+    host.replaceChildren();
+    const svg=make('svg',{viewBox:`0 0 ${w} 270`,class:'mm-svg',role:'img','aria-label':`输出驻留脉动阵列，${step>=3&&step<=6?'节拍 '+(step-2):labels[step]}`});
+    svg.append(make('title',{},'A 向右移动，B 向下移动，部分和驻留在各 PE 内'));
+    const left=52,gap=32,cw=(w-left-gap-6)/2,ch=80,xs=[left,left+cw+gap],ys=[48,166];
+    const tick=step>=3?Math.min(4,step-2):0;
+    function text(x,y,t,anchor='middle'){svg.append(make('text',{x,y,'text-anchor':anchor},t));}
+    function wire(x1,y1,x2,y2,live,label,tx,ty){svg.append(make('line',{x1,y1,x2,y2,class:live?'mm-wire mm-live':'mm-wire'}));if(live){const d=5,ang=Math.atan2(y2-y1,x2-x1);svg.append(make('path',{d:`M ${x2-d*Math.cos(ang-.5)} ${y2-d*Math.sin(ang-.5)} L ${x2} ${y2} L ${x2-d*Math.cos(ang+.5)} ${y2-d*Math.sin(ang+.5)}`,class:'mm-wire mm-live'}));}if(label)text(tx,ty,label);}
+    for(let i=0;i<2;i++){
+      const k=tick-i-1,valid=tick>0&&k>=0&&k<2;
+      wire(8,ys[i]+ch/2,xs[0]-3,ys[i]+ch/2,valid,valid?'A='+A[i][k]:'A →',26,ys[i]+ch/2-9);
+    }
+    for(let j=0;j<2;j++){
+      const k=tick-j-1,valid=tick>0&&k>=0&&k<2;
+      wire(xs[j]+cw/2,23,xs[j]+cw/2,ys[0]-3,valid,valid?'B='+B[k][j]:'B ↓',xs[j]+cw/2,15);
+    }
+    for(let i=0;i<2;i++){
+      const k=tick-i-2,valid=tick>0&&k>=0&&k<2;
+      wire(xs[0]+cw+2,ys[i]+ch/2,xs[1]-3,ys[i]+ch/2,valid,valid?String(A[i][k]):'→',xs[0]+cw+gap/2,ys[i]+ch/2-8);
+    }
+    for(let j=0;j<2;j++){
+      const k=tick-j-2,valid=tick>0&&k>=0&&k<2;
+      wire(xs[j]+cw/2,ys[0]+ch+2,xs[j]+cw/2,ys[1]-3,valid,valid?String(B[k][j]):'↓',xs[j]+cw/2+13,ys[0]+ch+23);
+    }
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+      const k=tick-i-j-1,active=tick>0&&k>=0&&k<2;
+      let sum=0;for(let z=0;z<2;z++)if(tick>=1+i+j+z)sum+=A[i][z]*B[z][j];
+      svg.append(make('rect',{x:xs[j],y:ys[i],width:cw,height:ch,class:active&&step<7?'mm-pe-active':'mm-pe'}));
+      const sub=['₁','₂'];text(xs[j]+cw/2,ys[i]+19,'PE'+sub[i]+sub[j]);
+      text(xs[j]+cw/2,ys[i]+41,active&&step<7?`${A[i][k]} × ${B[k][j]}`:'—');
+      text(xs[j]+cw/2,ys[i]+65,'本地和 '+sum);
+    }
+    host.append(svg);
+  }
+  function render(){
+    el('mm-stage').textContent=`${step} / 7 · ${labels[step]}`;
+    el('mm-prev').disabled=step===0;el('mm-next').disabled=step===7;
+    el('mm-gcmd').textContent=gcmd[step];el('mm-ncmd').textContent=ncmd[step];
+    el('mm-gdetail').textContent=gd[step];el('mm-ndetail').textContent=nd[step];
+    el('mm-gpath').textContent=[0,3,6].includes(step)?'调度器 → 算术单元 → rC':step===7?'rC → 存储指令 → 显存':'显存 / 缓存 → 读指令 → 寄存器';
+    el('mm-npath').textContent=step===0?'控制器 → 阵列配置':step===1?'外部内存 → 搬运引擎 → 片上缓冲':step===2?'片上缓冲 → 阵列边缘':step===7?'PE 本地和 → 缓冲 → 外部内存':'A 向右 · B 向下 · 部分和留在原位';
+    const body=el('mm-registers');body.replaceChildren();
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+      const tr=document.createElement('tr');
+      const vals=[`T${2*i+j} → C${i+1}${j+1}`,step<1?'—':A[i][step>=4?1:0],step<2?'—':B[step>=5?1:0][j],step>=6?C[i][j]:step>=3?A[i][0]*B[0][j]:0];
+      vals.forEach((v,c)=>{const td=document.createElement('td');td.textContent=v;if((c===1&&[1,4].includes(step))||(c===2&&[2,5].includes(step))||(c===3&&[0,3,6].includes(step)))td.className='mm-hot';tr.append(td);});body.append(tr);
+    }
+    const out=step===7?'外部输出 C = [19, 22; 43, 50]':'外部输出 C = [—, —; —, —]';
+    el('mm-gout').textContent=out;el('mm-nout').textContent=out;
+    drawArray();
+  }
+  function move(delta){step=Math.max(0,Math.min(7,step+delta));render();window.openai?.setWidgetState?.({modelContent:{example:'2x2 GPU scalar SIMT vs NPU output-stationary systolic array',stage:step},privateContent:{step}})?.catch(()=>{});}
+  el('mm-prev').addEventListener('click',()=>move(-1));el('mm-next').addEventListener('click',()=>move(1));
+  window.addEventListener('openai:set_globals',e=>{const s=e.detail?.globals?.widgetState?.privateContent?.step;if(Number.isInteger(s)){step=Math.max(0,Math.min(7,s));render();}});
+  new ResizeObserver(drawArray).observe(el('mm-array'));
+  render();
+})();
+</script>
+
+</body></html>

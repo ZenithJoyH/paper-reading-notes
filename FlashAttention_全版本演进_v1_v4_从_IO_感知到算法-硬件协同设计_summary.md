@@ -2,6 +2,19 @@
 
 本笔记以 chengenbao 的文章为主线，按 FlashAttention 版本持续整理。v1 记录符号、标准 attention 对照、HBM 读写、tile 和 online softmax 基础。v2 从减少非矩阵乘法运算入手，对照两版 online softmax 的状态与归一化时机。后续问题继续整合到对应版本章节。[技术文章](https://chengenbao.github.io/notes/flashattention/)、[官方代码仓库](https://github.com/Dao-AILab/flash-attention)
 
+飞书讲解围绕已提出的疑问组织，每题采用短答、必要公式和小例子。后续追问优先补入对应版本的相关问题，并合并重复解释。[飞书学习笔记](https://jwolpxeehx.feishu.cn/docx/BSNgdEOHIoK3K8xCYqhc8Swbnxh)
+
+资料整理与进度核对：2026-12-01。本次补查全部 11 个历史回合，原文错误与教学例子的边界继续保留。
+
+| 版本 | 已整理内容 | 后续阅读范围 |
+| --- | --- | --- |
+| v1 | 符号、HBM、tile、online softmax 与复杂度 | 按新问题继续解释 |
+| v2 | 非矩阵运算与延迟归一化推导 | 并行划分、warp 分工尚未系统解读 |
+| v3 | CUDA/Tensor Core、TMA 和流水重叠 | 完整算法、FP8 细节和同条件实验尚未系统解读 |
+| v4 | Blackwell TMA/TMEM 硬件背景 | 具体算法与流水线待阅读 |
+
+这是按问题持续完善的笔记，标题表示组织范围；后续仍以用户提出的疑问为主，不自动将云端问答扩写成长篇综述。
+
 ## FlashAttention v1
 
 本节以 Dao 等人 NeurIPS 2022 论文 Algorithm 1 的前向计算为主，结合标准 attention 解释计算量与数据搬运。符号说明与教学例子服务于本节推导，循环顺序、状态读写及复杂度以 v1 论文为准。[FlashAttention v1 论文](https://arxiv.org/html/2205.14135)
@@ -69,7 +82,7 @@ v1 把这三个阶段融合进同一个 kernel。每次用 $Q_i,K_j$ 先在片�
 
 ### Online softmax 的逐块更新
 
-先固定一行 query。设它对各 key 的缩放后分数为 $s_1,\ldots,s_N$，对应的 value 向量为 $v_1,\ldots,v_N$，softmax 与 attention 输出满足
+Softmax 的定义包含对分数取指数，再除以整行指数和。Online softmax 按块累计这些指数项及其统计量。先固定一行 query，设它对各 key 的缩放后分数为 $s_1,\ldots,s_N$，对应的 value 向量为 $v_1,\ldots,v_N$，softmax 与 attention 输出满足
 
 $$
 p_k=\frac{e^{s_k-m}}{\sum_t e^{s_t-m}},\qquad
@@ -153,7 +166,42 @@ $$
 
 v2 在处理 K/V 块的循环中维护加权分子，等所有块处理完后再统一除以分母。v1 的递推维护已归一化的部分输出，每处理一个块就需要对它归一化。这一状态表示的改变减少了输出向量上的逐元素缩放。两次大矩阵乘法仍然承担分数计算与 value 加权，online softmax 中的最大值、指数和等统计量继续逐块更新。[论文 §3.1.1](https://arxiv.org/html/2307.08691#S3.SS1.SSS1)
 
-#### 从加权平均理解分子和分母
+#### 从分数到指数权重，再到 attention 输出
+
+Softmax 的数学定义为 $p_k=e^{s_k}/\sum_t e^{s_t}$，其中 $s_k$ 是 query 与第 $k$ 个 key 的匹配分数。写成 $\exp(s_k)$ 与 $e^{s_k}$ 含义相同，$e\approx2.71828$。取指数后权重为正，而且较大的分数对应较大的权重。再除以所有指数权重的总和，便得到总和为 1 的注意力概率。例如两个分数为 1 和 3，指数权重约为 2.718282 和 20.085537，概率约为 0.119203 和 0.880797。Online softmax 用分块递推的方式计算同一组归一化关系。[论文 §2.3.1](https://arxiv.org/html/2307.08691#S2.SS3.SSS1)
+
+概率 $p_k$ 的分子是单个 $e^{s_k}$。继续计算 attention 输出时，$O=\sum_k p_kv_k$，把公共分母提出来可得
+
+$$
+O=\sum_k\frac{e^{s_k}}{\sum_t e^{s_t}}v_k
+=\frac{\overbrace{\sum_k e^{s_k}v_k}^{\text{加权分子 }U}}
+{\underbrace{\sum_k e^{s_k}}_{\text{公共分母 }D}}
+=U/D.
+$$
+
+这里不断累计的分母 $D$ 是各 key 的指数权重总和，用来把权重归一化。不断累计的分子 $U$ 是 value 的指数加权和，用来生成最终输出。每个 query 都有自己的一组分数和分母。分母每行是一个标量，分子每行是一个 $d$ 维向量。
+
+#### 更新分子和分母在累计什么？
+
+先用不减最大值的形式观察求和。已经处理一些 key 时，保留 $D=\sum_{\mathrm{old}}e^{s_k}$ 和 $U=\sum_{\mathrm{old}}e^{s_k}v_k$。新块到来后，加入它带来的权重和加权 value
+
+$$
+D'=D+\sum_{\mathrm{new}}e^{s_k},\qquad
+U'=U+\sum_{\mathrm{new}}e^{s_k}v_k.
+$$
+
+假设两个 key 的分数为 1、3，标量 value 为 10、20，每块一个 key。这沿用 v1 中的教学例子。
+
+| 已处理的 key | 分母 $D$ | 分子 $U$ | 部分输出 $U/D$ |
+| --- | --- | --- | --- |
+| 第一个 | $e^1\approx2.718282$ | $e^1\times10\approx27.182818$ | $10$ |
+| 两个都处理完 | $e^1+e^3\approx22.803819$ | $e^1\times10+e^3\times20\approx428.893557$ | $18.807971$ |
+
+加入第二个 key 后，旧 key 在完整分母中占的比例由 1 变为约 0.119203，第二个 key 占约 0.880797。因此第一块的部分输出 10 还需要随新块加入而更新。保存求和状态使下一轮可以继续合并新贡献，所有块结束后再得到完整 attention 输出。
+
+#### 分块算法为什么又维护 m、ℓ、A？
+
+直接取 $e^{s_k}$ 在分数很大时可能溢出。实际按最大值 $m$ 缩放，定义 $\ell=e^{-m}D$、$A=e^{-m}U$。分子、分母乘同一个因子，$A/\ell=U/D$。因此 $\ell,A$ 分别是数值稳定形式下的权重总和与加权分子。
 
 固定一个 query，设已经处理的 key 集合为 $\mathcal K$。它们的缩放后分数为 $s_k$，value 为 $v_k$，定义
 
@@ -255,8 +303,43 @@ v1 第一轮形成加权平均 15，第二轮按 $2\times15$ 恢复旧分子参�
 
 ## FlashAttention v3
 
-待后续阅读与讨论补充。
+### CUDA Core 和 Tensor Core 有什么区别？
+
+两者都是 GPU 的流式多处理器（SM）中的计算硬件，负责不同形态的运算。
+
+| 硬件 | 典型操作 | 在 attention 中的工作 |
+| --- | --- | --- |
+| CUDA Core | 普通浮点加、乘、融合乘加，例如单个 $ab+c$ | softmax 中的普通算术、输出逐元素缩放等 |
+| Tensor Core | 对矩阵块做乘加 $D=AB+C$，一次处理多组乘加 | $QK^\top$ 与权重块乘 $V$ 的矩阵乘法 |
+
+CUDA Core 也能通过逐项乘加实现矩阵乘法，Tensor Core 为矩阵块乘加提供更高吞吐，但有指令形状、数据类型和布局要求。v3 使用 Hopper 的异步 WGMMA 指令驱动 Tensor Core。[v3 论文 §2.2](https://arxiv.org/html/2407.08608#S2.SS2)
+
+softmax 的指数计算还会使用 SM 中的多功能单元（MFU，常归入 SFU 特殊函数单元的讨论），数据搬运则由 TMA 等硬件承担。把这些统称为“CUDA Core 与 Tensor Core 并行”时，需要保留这个硬件分工。[作者对特殊函数单元的说明](https://tridao.me/blog/2024/flash3/#why-overlap)、[NVIDIA Hopper TMA 说明](https://docs.nvidia.com/cuda/hopper-tuning-guide/index.html#tensor-memory-accelerator)
+
+### TMA 是什么？
+
+TMA（Tensor Memory Accelerator，张量内存加速器）是 Hopper 引入的专用异步搬运硬件，支持在全局内存与片上共享内存之间搬运张量块。全局内存访问可能命中缓存，不能把每次 TMA 传输都等同于一次实际 HBM 访问。
+
+以 v3 的流水线为例，计算第 $j$ 块时，producer 可以发起下一块 K/V 的 TMA 搬运，计算单元继续处理已经到达的数据。使用新块前通过 barrier 确认数据就绪，缓冲区也要安排好，避免覆盖仍在使用的数据。“异步”表示发起请求后可以继续做其他工作，使用数据时仍须满足依赖。
+
+TMA 还负责多维地址计算与越界处理，减少搬运占用的指令和寄存器。Tensor Core 负责矩阵运算，TMA 负责供给数据。这种分工使搬运与计算有机会重叠，实际能隐藏多少搬运时间仍取决于带宽、计算量和缓冲资源。[NVIDIA TMA 说明](https://docs.nvidia.com/cuda/hopper-tuning-guide/index.html#tensor-memory-accelerator)、[v3 作者解读](https://tridao.me/blog/2024/flash3/)
+
+### v3 怎样让这些工作重叠？
+
+v3 将 TMA 搬运后续输入块、Tensor Core 执行矩阵乘法，以及普通算术单元和 MFU 执行 softmax 安排成流水线。例如一个 warpgroup 计算 softmax 时，另一个 warpgroup 可以执行 GEMM。对同一块，softmax 仍依赖其分数矩阵，重叠通过不同块或不同 warpgroup 的调度实现。
+
+这里的目标是尽量隐藏搬运与非矩阵计算耗时。实际重叠程度受数据依赖、寄存器、共享内存和指令调度约束。v3 同时还有 FP8 低精度路径。[v3 论文 §3.1–3.2](https://arxiv.org/html/2407.08608#S3.SS1)
 
 ## FlashAttention v4
 
-待后续阅读与讨论补充。
+### Blackwell 背景：还有 TMA 吗？
+
+以 B200/GB200 使用的数据中心 Blackwell（SM100）为例，TMA 继续负责全局内存与共享内存之间的异步搬运。Blackwell 还提供与两个 SM 协同矩阵运算配套的 2SM TMA 用法，NVIDIA 官方示例同时使用 `2SM tcgen05.mma` 和 `2SM Multicast TMA`。普通 TMA multicast 在 Hopper 就已存在，不能把 multicast 本身当作 Blackwell 首创。
+
+| 名称 | 作用 |
+| --- | --- |
+| TMA | 异步搬运张量块，为计算准备数据 |
+| 第五代 Tensor Core | 执行矩阵乘加，可通过 `tcgen05.mma` 指令使用 |
+| TMEM（Tensor Memory，张量内存） | 新增的专用片上存储，用于矩阵乘加的累加器等数据，减轻通用寄存器压力 |
+
+在官方 GEMM 示例中，输入矩阵块经 TMA 从全局内存搬到共享内存，Tensor Core 执行乘加并将累加器写入 TMEM，随后通过 `tcgen05.ld` 读到线程寄存器做后处理。因此 TMA 与 TMEM 会同时出现，一个提供搬运能力，一个提供存储空间。这里讨论的是 SM100 硬件背景，v4 的具体算法与流水线安排待后续阅读补充。[NVIDIA Blackwell 2SM TMA 与 MMA 教程](https://github.com/NVIDIA/cutlass/blob/main/examples/cute/tutorial/blackwell/04_mma_tma_2sm_sm100.cu)、[NVIDIA CUTLASS 更新记录：TMEM 与 TMA 的区别](https://github.com/NVIDIA/cutlass/blob/main/CHANGELOG.md)、[Hopper TMA multicast](https://docs.nvidia.com/cuda/hopper-tuning-guide/index.html#tensor-memory-accelerator)

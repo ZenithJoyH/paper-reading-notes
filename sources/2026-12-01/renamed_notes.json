@@ -1,0 +1,51 @@
+{
+  "renamed_on": "2026-12-01",
+  "reason": "Unify titles under current project convention; preserve PDF/TXT filenames.",
+  "notes": [
+    {
+      "old": "LLM推理研究与工程周报/原文/2026-10-14/2610.15366v1_summary.md",
+      "new": "LLM推理研究与工程周报/原文/2026-10-14/Compositional_Performance_Modeling_of_LLM_Inference_Clusters_with_Hierarchical_KV_Caching_summary.md",
+      "title": "Compositional Performance Modeling of LLM Inference Clusters with Hierarchical KV Caching"
+    },
+    {
+      "old": "LLM推理研究与工程周报/原文/2026-10-16/2610.13060v1_summary.md",
+      "new": "LLM推理研究与工程周报/原文/2026-10-16/KV-Repurpose_A_Testbed_for_Evaluating_Non-Prefix_KV-Cache_Reuse_summary.md",
+      "title": "KV-Repurpose: A Testbed for Evaluating Non-Prefix KV-Cache Reuse"
+    },
+    {
+      "old": "LLM推理研究与工程周报/原文/2026-10-16/2610.14255v1_summary.md",
+      "new": "LLM推理研究与工程周报/原文/2026-10-16/Simulate_Before_You_Scale_High-Fidelity_LLM_Inference_Planning_Without_GPUs_summary.md",
+      "title": "Simulate Before You Scale: High-Fidelity LLM Inference Planning Without GPUs"
+    },
+    {
+      "old": "LLM推理研究与工程周报/原文/2026-10-16/2610.18642v1_summary.md",
+      "new": "LLM推理研究与工程周报/原文/2026-10-16/MultiAlloc_Budget-Aware_Precision_Allocation_for_KV_Cache_Quantization_summary.md",
+      "title": "MultiAlloc: Budget-Aware Precision Allocation for KV Cache Quantization"
+    },
+    {
+      "old": "LLM推理研究与工程周报/论文笔记/2026-10-23/HAWK_summary.md",
+      "new": "LLM推理研究与工程周报/论文笔记/2026-10-23/HAWK_Heterogeneity-Aware_KV_Cache_Transfer_for_Efficient_GPU-NPU_Phase-Disaggregated_LLM_Inference_summary.md",
+      "title": "HAWK: Heterogeneity-Aware KV Cache Transfer for Efficient GPU-NPU Phase-Disaggregated LLM Inference"
+    },
+    {
+      "old": "LLM推理研究与工程周报/论文笔记/2026-10-23/KVCompass_summary.md",
+      "new": "LLM推理研究与工程周报/论文笔记/2026-10-23/KVCompass_A_Discovery_Plane_for_Internet-Scale_Prefix_Cache_Sharing_in_LLM_Serving_summary.md",
+      "title": "KVCompass: A Discovery Plane for Internet-Scale Prefix Cache Sharing in LLM Serving"
+    },
+    {
+      "old": "LLM推理研究与工程周报/论文笔记/2026-10-30/DualPace_summary.md",
+      "new": "LLM推理研究与工程周报/论文笔记/2026-10-30/DualPace_Decoupled_Scheduling_and_Cooperative_GPU-CPU_Decoding_for_LLM_Serving_summary.md",
+      "title": "DualPace: Decoupled Scheduling and Cooperative GPU–CPU Decoding for LLM Serving"
+    },
+    {
+      "old": "LLM推理研究与工程周报/论文笔记/2026-11-06/ConfigCacheEval_summary.md",
+      "new": "LLM推理研究与工程周报/论文笔记/2026-11-06/A_Controlled_Experimental_Evaluation_of_Configuration_and_Cache_Architecture_in_LLM_Serving_Engines_summary.md",
+      "title": "A Controlled Experimental Evaluation of Configuration and Cache Architecture in LLM Serving Engines"
+    },
+    {
+      "old": "LLM推理研究与工程周报/论文笔记/2026-11-06/InferaSim_summary.md",
+      "new": "LLM推理研究与工程周报/论文笔记/2026-11-06/ROCm_InferaSim_Cut_LLM_Serving_Trial_Costs_and_Deploy_the_Best_Configuration_summary.md",
+      "title": "ROCm InferaSim: Cut LLM Serving Trial Costs and Deploy the Best Configuration"
+    }
+  ]
+}

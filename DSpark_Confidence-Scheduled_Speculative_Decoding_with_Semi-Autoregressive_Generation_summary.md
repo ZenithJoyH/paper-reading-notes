@@ -5,6 +5,8 @@
 - 作者为 Xin Cheng、Xingkai Yu、Chenze Shao、Jiashi Li、Yunfan Xiong 等，署名机构为北京大学和 DeepSeek-AI。
 - 2026 年 7 月发布的 arXiv 预印本。本文按 v1 解读。[论文全文](https://arxiv.org/html/2607.05147v1) · [DeepSpec 官方训练与评测代码](https://github.com/deepseek-ai/DeepSpec)
 
+2026-12-01 重新核对部署例子的 ModelScope 配置与权重索引：固定 revision 为 `6df7a9b0309e530094e29b2a6ced3e21bed6c16d`，45 层主干、1 层 nextn 和第 45 层 1,760 条索引记录均与原说明一致；这是本次复核，不是补造 11-19 的读取快照。[配置、索引哈希与摘要](sources/2026-12-01/model_metadata.json)、[核验脚本](scripts/capture_model_metadata.py)。
+
 ## 研究背景与动机
 
 投机解码（speculative decoding）先由低成本草稿模块提出候选 token，再用目标模型的一次前向并行验证。每条请求只能接受连续前缀。前面一旦拒绝，后续候选即使已经通过目标模型前向，也无法在这一轮被接受。草稿变长可以提高每轮输出，但低质量后缀会占用高并发下的验证容量。[论文第 2 节](https://arxiv.org/html/2607.05147v1#S2)
@@ -76,7 +78,7 @@ vLLM 的 GLM-5.3-Flash 官方 recipe 使用 `{"method":"mtp","num_speculative_to
 
 **权重命名。** DSpark 可以以独立草稿 checkpoint 发布，也可以与目标权重一起打包。以 NVIDIA 的 DeepSeek-V4-Flash NVFP4 DSpark checkpoint 为例，模型卡将 `mtp.0/1/2` 明确列为 DSpark 的三层草稿。判断算法应结合权重结构及引擎实际选择的 drafter。[DeepSpec 发布清单](https://github.com/deepseek-ai/DeepSpec#released-checkpoints) · [DeepSeek 官方模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-DSpark) · [NVIDIA 模型卡](https://huggingface.co/nvidia/DeepSeek-V4-Flash-nvfp4-DSpark/blob/main/README.md)
 
-**Checkpoint 核对实例。** 2026-11-19 读取 ModelScope 上 `metax-tech/GLM-5.3-Flash-W8A8` 的 `master` 版配置和索引。配置中 `text_config.num_hidden_layers=45`，`text_config.num_nextn_predict_layers=1`。索引在主干 `model.language_model.layers.0` 至 `44` 之后列出 `model.language_model.layers.45` 的 1,760 个张量条目，其中包括 `eh_proj.weight`、`enorm.weight`、`hnorm.weight` 和 `shared_head.norm.weight`，全部指向 `model-language_model-layers-00045.safetensors`。因此这份量化权重随包提供一层原生 MTP。这个例子中的 MTP 采用主干后续层编号。是否启用投机解码取决于推理引擎配置，本例核对范围为发布文件元数据。[ModelScope 配置](https://www.modelscope.cn/api/v1/models/metax-tech/GLM-5.3-Flash-W8A8/repo?Revision=master&FilePath=config.json) · [ModelScope 权重索引](https://www.modelscope.cn/api/v1/models/metax-tech/GLM-5.3-Flash-W8A8/repo?Revision=master&FilePath=model.safetensors.index.json)
+**Checkpoint 核对实例。** 2026-11-19 读取 ModelScope 上 `metax-tech/GLM-5.3-Flash-W8A8` 的 `master` 版配置和索引。配置中 `text_config.num_hidden_layers=45`，`text_config.num_nextn_predict_layers=1`。索引在主干 `model.language_model.layers.0` 至 `44` 之后列出 `model.language_model.layers.45` 的 1,760 个张量条目，其中包括 `eh_proj.weight`、`enorm.weight`、`hnorm.weight` 和 `shared_head.norm.weight`，全部指向 `model-language_model-layers-00045.safetensors`。因此这份量化权重随包提供一层原生 MTP。这个例子中的 MTP 采用主干后续层编号。是否启用投机解码取决于推理引擎配置，本例核对范围为发布文件元数据。[ModelScope 配置](https://www.modelscope.cn/api/v1/models/metax-tech/GLM-5.3-Flash-W8A8/repo?Revision=6df7a9b0309e530094e29b2a6ced3e21bed6c16d&FilePath=config.json) · [ModelScope 权重索引](https://www.modelscope.cn/api/v1/models/metax-tech/GLM-5.3-Flash-W8A8/repo?Revision=6df7a9b0309e530094e29b2a6ced3e21bed6c16d&FilePath=model.safetensors.index.json)
 
 **GLM-5.3-Flash-W8A8 使用 DSpark 的条件。** 第 45 层可以供原生 MTP 路径使用，无法直接加载为 DSpark 草稿。DSpark 需要块并行草稿骨干、目标模型中间层 hidden states 的输入投影、串行头和用于调度的置信度头。推理配置要为 DSpark 指定兼容的草稿。Red Hat 已发布适配 `zai-org/GLM-5.3-Flash` 的独立 BF16 草稿 `RedHatAI/GLM-5.3-Flash-speculator.dspark`，包含 5 层草稿骨干、Markov head 和 confidence head。模型卡在兼容的 vLLM 开发版上报告了智谱原版目标模型的运行与接受长度结果。[Speculators DSpark 文档](https://docs.vllm.ai/projects/speculators/en/latest/user_guide/algorithms/dspark/) · [Red Hat 草稿模型卡](https://huggingface.co/RedHatAI/GLM-5.3-Flash-speculator.dspark#deployment)
 

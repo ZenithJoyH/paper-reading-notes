@@ -1,7 +1,8 @@
 # DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression —— 模型结构分析
 
-> 分析对象为 DeepSeek-AI 于 2026-09-10 发布的 DeepSeek-V4.1-Flash，开放权重采用 MIT 许可。2026-10-17 发布的 1017 更新沿用本文涉及的公开结构配置。 [首发公告](https://api-docs.deepseek.com/news/news260910/) · [1017 更新公告](https://api-docs.deepseek.com/news/news261017/) · [1017 配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/raw/main/config.json)
-> 架构、配置和参考代码于 2026-11-26 复核，参数账本沿用此前核对的 safetensors 头信息与 Hugging Face 元数据。 [技术报告](https://arxiv.org/html/2609.19969v1) · [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) · [原版配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/main/config.json) · [参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py)
+> 分析对象为 DeepSeek-AI 于 2026-09-10 发布的 DeepSeek-V4.1-Flash，开放权重采用 MIT 许可。2026-10-17 发布的 1017 更新沿用本文涉及的公开结构配置。 [首发公告](https://api-docs.deepseek.com/news/news260910/) · [1017 更新公告](https://api-docs.deepseek.com/news/news261017/) · [1017 配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/raw/08c8657f02291e11b6f6b63e0e16014f8e748518/config.json)
+> 架构、配置和参考代码于 2026-11-26 复核，参数账本沿用此前核对的 safetensors 头信息与 Hugging Face 元数据。 [技术报告](https://arxiv.org/html/2609.19969v1) · [模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) · [原版配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json) · [参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/inference/model.py)
+> 2026-12-01 补核模型配置与参数元数据：原版 revision `314113f8a7dadb388215396ba5fbee2c610a04d6`、1017 revision `08c8657f02291e11b6f6b63e0e16014f8e748518`。两份配置响应哈希相同，HF 逻辑参数元数据均为 763,205,315,794；不能由此推断权重值相同。固定来源、配置快照和可重跑脚本见[版本记录](资料来源与版本记录.md)。早期头信息提取的完整分项输出未保存，近似模块账本不冒充本次逐张量重算。
 > 文中标注：【原文】为报告/配置直接给出的结论；【解读】为依据公式或参考实现推导；【推断】为本文分析、未经官方确认。
 
 ---
@@ -169,7 +170,7 @@ L28/32/36 + 后 3 层：同上
 | **合计** | | 100,000×3 + 200,000 + 16,384×4 = 565,536 |
 | 对照：保留两层纯 SWA 和各层压缩比，其余层都独立全量打分 | | 18×100,000 + 20×200,000 = 5,800,000 |
 
-这约是同压缩比逐层全量打分的 9.75%。公开参考代码的 4 个 Reindex 层各先给 200,000 个位置打分，实际合计 1,300,000 个位置。该计数只衡量候选位置数量，运行时间还取决于数据布局、低精度 kernel、Top-K 和通信。 [技术报告 §2.3.2](https://arxiv.org/html/2609.19969v1#S2.SS3) · [参考实现 Indexer](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py#L508)
+这约是同压缩比逐层全量打分的 9.75%。公开参考代码的 4 个 Reindex 层各先给 200,000 个位置打分，实际合计 1,300,000 个位置。该计数只衡量候选位置数量，运行时间还取决于数据布局、低精度 kernel、Top-K 和通信。 [技术报告 §2.3.2](https://arxiv.org/html/2609.19969v1#S2.SS3) · [参考实现 Indexer](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/inference/model.py#L508)
 
 三种模式的分工本质上是**把"缓存共享"与"选择复用"解耦**：
 - 只共享 KV、不共享选择（Reindex）→ 每层仍有自己的稀疏视野，精度损失小；
@@ -190,7 +191,7 @@ L28/32/36 + 后 3 层：同上
 | indexer K | 20 | 1 | 68 | 68 |
 | **合计** | | | | **890** |
 
-因此，每个原始 token 平均占有 \((3/2+1)\times(288+68)=890\) B 的全局缓存。512 维 latent 已含 64 维 RoPE，整条 latent 都在 RoPE 后量化。公开参考实现用 `fp4_act_quant(..., inplace=True)` 模拟量化后的数值，缓存张量存放反量化后的值。要得到 890 B/token 的存储量，需要引擎真正打包 FP4 数据与 scale。 [技术报告 §2.4.4](https://arxiv.org/html/2609.19969v1#S2.SS4) · [参考实现量化函数](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/kernel.py#L171)
+因此，每个原始 token 平均占有 \((3/2+1)\times(288+68)=890\) B 的全局缓存。512 维 latent 已含 64 维 RoPE，整条 latent 都在 RoPE 后量化。公开参考实现用 `fp4_act_quant(..., inplace=True)` 模拟量化后的数值，缓存张量存放反量化后的值。要得到 890 B/token 的存储量，需要引擎真正打包 FP4 数据与 scale。 [技术报告 §2.4.4](https://arxiv.org/html/2609.19969v1#S2.SS4) · [参考实现量化函数](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/inference/kernel.py#L171)
 
 1,000,000 tokens 对应 890 MB 全局缓存。配置上限 1,048,576 tokens 对应 890 MiB（约 933 MB）。这是单序列全局缓存的逻辑大小。完整显存占用还需计入 FP8 SWA KV、权重、草稿缓存、分页与临时张量。生产端将用于前缀复用的编码器 SWA KV 放在短 TTL 的主机 DRAM 池。
 
@@ -211,7 +212,7 @@ $$C_l = H_{L/2} W^{KV}_l,\qquad Z_l = H_{L/2} W^{Z}_l,\quad l > L/2$$
 
 SWA Bounded Replay 将局部注意力截断在最后 128 个回放 token 内，用近似状态换取小规模重算。解码器在每次 prefill 后建立局部状态。编码器在**全局前缀 KV 命中、局部 SWA KV 缺失**时，回放缓存前缀最后 128 个 token 补局部状态，复用前缀已有的全局 KV，并为未缓存后缀照常生成两种 KV。后训练会模拟回放以适应该路径，更详细的缓存语义见报告 §3.2。 [CED](https://arxiv.org/html/2609.19969v1#S2.SS2) · [SWA Bounded Replay](https://arxiv.org/html/2609.19969v1#S3.SS2)
 
-**公开参考实现**的 `Transformer.forward` 逐层处理传入的 prefill token，`Attention._compress_kv` 从块内传入的 `x` 构造全局缓存。它能用于核对四个全局 KV 源层和跨层数据依赖。复现报告的计算节省需要引擎支持全局 KV 投影和解码器后缀回放，直接运行参考脚本会让整个 prefill 块经过 40 层。 [Transformer.forward](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py#L1140) · [Attention._compress_kv](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/model.py#L680)
+**公开参考实现**的 `Transformer.forward` 逐层处理传入的 prefill token，`Attention._compress_kv` 从块内传入的 `x` 构造全局缓存。它能用于核对四个全局 KV 源层和跨层数据依赖。复现报告的计算节省需要引擎支持全局 KV 投影和解码器后缀回放，直接运行参考脚本会让整个 prefill 块经过 40 层。 [Transformer.forward](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/inference/model.py#L1140) · [Attention._compress_kv](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/inference/model.py#L680)
 
 ### 6.1 示例：用一段 32,768-token 的数据库排障 prompt 走一遍
 
@@ -241,7 +242,7 @@ flowchart TD
 
 **Prefill。** p1–p32640 只完整运行 L0–19，它们的 L19 输出仍为 L20 生成全局缓存条目。靠后的 128 个 query 可通过全局分支读取更早的历史。每个回放 query 都受因果掩码约束，例如 p32641 的可见全局范围是 p1–p32641。滑窗分支的起点另外截断在 p32641，借回放建立解码器各层的局部 KV。
 
-**首个 decode step。** Prefill 已从 p32768 的输出采样出 y1。下一次前向把 y1 放在 p32769，使它独自经过 L0–39，再采样 y2。L20 从 y1 的 L19 输出得到一个新位置的主 KV 和索引 K，原有 32,768 个位置继续有效。由于编码器 L2、L8、L14 每两个 token 才形成一条，y1 暂存在未配对状态，y2 被送入模型时才补齐这一组。 [技术报告 §2.2、§3.2.2](https://arxiv.org/html/2609.19969v1#S2.SS2) · [官方配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/main/config.json)
+**首个 decode step。** Prefill 已从 p32768 的输出采样出 y1。下一次前向把 y1 放在 p32769，使它独自经过 L0–39，再采样 y2。L20 从 y1 的 L19 输出得到一个新位置的主 KV 和索引 K，原有 32,768 个位置继续有效。由于编码器 L2、L8、L14 每两个 token 才形成一条，y1 暂存在未配对状态，y2 被送入模型时才补齐这一组。 [技术报告 §2.2、§3.2.2](https://arxiv.org/html/2609.19969v1#S2.SS2) · [官方配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json)
 
 **固定看 y1 这个 query。** L20 全量打分后，一边选自己的 Top-512，一边按块生成供四个 Reindex 层共用的候选池。L24 用自己的索引 Q 重新给池内位置打分，L25–27 直接沿用 L24 的选择。L28、L32、L36 分别为下一组重新选择，整段仍使用 L20 的缓存。
 
@@ -356,7 +357,7 @@ V4.1-Flash 增大了隐藏宽度、单专家宽度和专家总数，骨干参数
 1. **解码器共享全局记忆**。L20 从编码器末层投影出一份全局 KV，其余 19 个解码层共用。逐层主 Q、局部 SWA 和间歇 Reindex 允许各层用不同方式读取。公开材料尚未给出针对多层全局推理的单项消融。
 2. **全局缓存容量随上下文线性增长**。一条百万 token 长请求需要约 890 MB 的全局缓存，高并发下仍需按活跃序列及实际分片、分页方式估算 HBM。
 3. **FP4 KV 的精度边界**：官方称去掉 NVFP4 第二级 global scale 后无可测精度下降，依据是量程分析（最大幅值约 10 vs 上界 22.6）与实验结果；对分布外/极端激活的稳健性需要独立复现。
-4. **Engram 只读取哈希定位的表项**。报告的生产系统可从主机内存用 RDMA 预取。公开参考脚本把模型建在 CUDA 设备上，Engram 表使用按词表分片的 `ParallelEngramEmbedding`，延迟与容量需要结合实际放置、带宽和预取实现估算。 [报告 §2.4.2](https://arxiv.org/html/2609.19969v1#S2.SS4) · [参考脚本](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/inference/generate.py#L122)
+4. **Engram 只读取哈希定位的表项**。报告的生产系统可从主机内存用 RDMA 预取。公开参考脚本把模型建在 CUDA 设备上，Engram 表使用按词表分片的 `ParallelEngramEmbedding`，延迟与容量需要结合实际放置、带宽和预取实现估算。 [报告 §2.4.2](https://arxiv.org/html/2609.19969v1#S2.SS4) · [参考脚本](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/inference/generate.py#L122)
 5. **DSpark 的收益受引擎与负载影响**。独立 DSpark 论文在 V4-Flash-preview 真实流量上，对照 MTP-1 并匹配系统总吞吐时，报告单用户生成速度提高 60%–85%。V4.1-Flash 的实际生成收益需用其部署路径验证。 [DSpark 论文 §5.4](https://arxiv.org/html/2607.05147v1#S5.SS4)
 6. **层次化索引器的收益依赖候选池命中**：第一个 Full 层仍全量扫描；若后续层的真实 Top-K 大量落在候选池外，质量与成本之间需要重新权衡（论文称训练与推理同分布以缓解）。
 
@@ -367,8 +368,8 @@ V4.1-Flash 增大了隐藏宽度、单专家宽度和专家总数，骨干参数
 
 ## 17. 参考资料
 
-- 技术报告：[DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf)（51 页；架构见 §2，KV/部署见 §3.2，预训练配置见 §4.2）
+- 技术报告：[DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/DeepSeek_V41_Tech_Report.pdf)（51 页；架构见 §2，KV/部署见 §3.2，预训练配置见 §4.2）
 - 模型卡与权重：[deepseek-ai/DeepSeek-V4.1-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)
-- 配置：[config.json](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/main/config.json)；推理参考实现：`inference/model.py`、`inference/kernel.py`、`inference/engram.py`、`inference/vision.py`
+- 配置：[config.json](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json)；推理参考实现：`inference/model.py`、`inference/kernel.py`、`inference/engram.py`、`inference/vision.py`
 - 前代对照：[DeepSeek-V4-Flash config](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/raw/main/config.json)
 - 项目内相关笔记：[DSpark 论文笔记](DSpark_Confidence-Scheduled_Speculative_Decoding_with_Semi-Autoregressive_Generation_summary.md)、[vLLM 推理计算与通信库清单](vLLM_推理计算与通信库清单.md)

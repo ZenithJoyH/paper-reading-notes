@@ -6,6 +6,7 @@
 - 作者：Yujia Qiao 完成系统实现和文章写作，DeepSeek Harness 团队共同实践并参与讨论。
 - 阅读核验日期：2026-11-01；阅读时知乎页面标注编辑于 2026-11-01 10:43。
 - 对话回补日期：2026-11-09；补入 Router 的会话与上下文问题，以及另一篇同文讨论中的公开原型细节。此次知乎页面未能重新读取，文章机制依据既有全文阅读记录与历史对话；原型补充单独核对官方文档，不混作原文新增结论。
+- 原型版本复核：2026-12-01，固定提交 `8c32a9dc5d72c033816c6a8110b37f40cf94fba4`；本次重读架构文档，仍未做源码执行审计，知乎与产品对照保留原阅读日期。[来源范围](资料来源与版本记录.md)
 - 对照补充日期：2026-11-10；根据 OpenAI 官方文档补入 Dot 的产品行为对照，并整理 Router 正确性及人工干预的讨论。产品行为的相似性不作为内部架构相同的证据。
 - [官方原文](https://zhuanlan.zhihu.com/p/2099987320443237060)：已通过浏览器读取全文，以下章节号对应该版本。
 - [官方原型仓库](https://github.com/deepseek-ai/dsh-superagent-prototype)：已核对 README，未进行源码审计或部署复现。仓库明确说明，公开版本与内部系统及文章描述并不完全一致，一部分设计仍未实现。
@@ -138,9 +139,9 @@ Trigger、Thread、Worker 等对象通过唯一 ID 形成引用图。模型可�
 
 ### 4.5 公开原型的补充：消息直通与授权分别管理
 
-另一段历史讨论引用了公开原型的授权及架构文档，原总结未收录。2026-11-09 再次读取的官方文档说明：消息、评论和引用文档是判断输入，不能自行更改权限；订阅投递也不扩大 Ticket 的 Mandate。推断出的候选任务默认使用 `observe`：记录“本会接受”，不实际接受执行；`auto` 才能按策略自动接受，显式请求另按准入规则处理。[原型授权文档](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/002-authorization.md)
+另一段历史讨论引用了公开原型的授权及架构文档，原总结未收录。2026-11-09 再次读取的官方文档说明：消息、评论和引用文档是判断输入，不能自行更改权限；订阅投递也不扩大 Ticket 的 Mandate。推断出的候选任务默认使用 `observe`：记录“本会接受”，不实际接受执行；`auto` 才能按策略自动接受，显式请求另按准入规则处理。[原型授权文档](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/002-authorization.md)
 
-架构文档将 Engine 作为 Trigger、Thread、Decision、Ticket、Assignment 的统一写入者，通过接口连接判断、执行和消息发送。这提供了可记录的状态管理边界；不等于每个模型判断都正确，也不证明文章全部设计均已实现。文档属于滚动 main 分支，本次只核对文档，未做源码审计。[原型架构文档](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/main/docs/007-architecture.md)
+架构文档将 Engine 作为 Trigger、Thread、Decision、Ticket、Assignment 的统一写入者，通过接口连接判断、执行和消息发送。这提供了可记录的状态管理边界；不等于每个模型判断都正确，也不证明文章全部设计均已实现。文档已于 2026-12-01 固定到上述提交，本次只核对文档，未做源码审计。[原型架构文档](https://github.com/deepseek-ai/dsh-superagent-prototype/blob/8c32a9dc5d72c033816c6a8110b37f40cf94fba4/docs/007-architecture.md)
 
 ## 5. 用一个例子串起跨渠道连续性
 

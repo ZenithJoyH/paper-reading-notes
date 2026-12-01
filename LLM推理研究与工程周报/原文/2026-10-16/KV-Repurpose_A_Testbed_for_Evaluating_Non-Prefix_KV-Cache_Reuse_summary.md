@@ -6,6 +6,8 @@
 - **来源**：[原文](https://arxiv.org/abs/2610.13060v1)；[代码](https://github.com/taiga333/eval-kv-repurpose)。
 - 11页PDF已用PyMuPDF提取；性能图另渲染核查。本笔记均为作者结果，本报没有独立真机复现。
 
+本地原文：[PDF](2610.13060v1.pdf)、[提取文本](2610.13060v1.txt)；返回[所属周报](../../LLM推理研究与工程周报_2026-10-16.md)。
+
 ## 研究背景与动机
 精确前缀缓存不能复用出现在不同system prompt、会话历史或timestamp之后的同一文档。扩大缓存也不能消除prefix-dependent副本重复。
 

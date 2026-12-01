@@ -4,7 +4,7 @@
 
 - 作者：Jihui Yang、Wentai Wu、Jiahua Huang、Weiwei Lin、Ligang He、Linghong Tsang；2026 年预印本。
 - arXiv:2611.29104v1，提交于 2026-11-22 00:00:01 UTC，北京时间 11-22 08:00:01。聚合站显示的 11-24 不是本稿提交日期。
-- [版本记录](https://arxiv.org/abs/2611.29104) · [在线全文](https://arxiv.org/html/2611.29104v1) · [上游 SGLang v0.5.14](https://github.com/sgl-project/sglang/tree/v0.5.14)。上游代码可读，但不是作者完整实验 artifact；论文提到审计包，本次未找到其公开下载入口、完整模型 SHA 或镜像 digest。
+- [版本记录](https://arxiv.org/abs/2611.29104) · [在线全文](https://arxiv.org/html/2611.29104v1) · [上游 SGLang v0.5.14](https://github.com/sgl-project/sglang/tree/v0.5.14)。上游代码可读，但不是作者完整实验 artifact；2026-12-01 重读原文 §VII 的审计包说明，仍未找到公开下载入口、完整模型 SHA 或镜像 digest。
 - 阅读日期：2026-11-27；返回[本期周报](../../LLM推理研究与工程周报_2026-11-27.md)。
 
 ## 研究背景与动机

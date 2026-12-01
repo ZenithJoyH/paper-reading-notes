@@ -4,7 +4,7 @@
 
 - 作者：Xiaoqiang Guo、Yifan Lin、Yang Liu、Jianan Zhang、Yingqi Peng、Jiamei Lv、Yi Gao、Wei Dong；浙江大学，2026 年预印本。
 - arXiv:2611.34615v1，2026-11-25 16:03:12 UTC，北京时间11-26 00:03:12。
-- [版本记录](https://arxiv.org/abs/2611.34615) · [在线全文](https://arxiv.org/html/2611.34615v1)。作者报告基于 vLLM v0.23.0、commit `0fc695fc`；本次未核得 PipeAxes 实现仓库/完整 artifact，基线短 SHA 的 GitHub 页面读取亦失败，不宣称复现环境已齐备。
+- [版本记录](https://arxiv.org/abs/2611.34615) · [在线全文](https://arxiv.org/html/2611.34615v1)。作者报告基于 vLLM v0.23.0、commit `0fc695fc`；2026-12-01 已将基线短 SHA 解析为[0fc695fc6d1d82e9a5ac6835ac8e4e1c83703665](https://github.com/vllm-project/vllm/commit/0fc695fc6d1d82e9a5ac6835ac8e4e1c83703665)并确认上游提交可读；这不是作者 PipeAxes 实现。原文仍未给出本次可定位的完整 artifact，不宣称复现环境已齐备。
 - 阅读日期：2026-11-27；返回[本期周报](../../LLM推理研究与工程周报_2026-11-27.md)。
 
 ## 研究背景与动机
