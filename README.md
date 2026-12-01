@@ -16,6 +16,7 @@
 | LoRA: Low-Rank Adaptation of Large Language Models | [中文解读](LoRA_Low-Rank_Adaptation_of_Large_Language_Models_summary.md) | [arXiv 2106.09685v2](https://arxiv.org/abs/2106.09685v2) |
 | Push-Based KV Transfer to Improve TTFT and TPOT for Disaggregated Inference in vLLM | [中文工程解读](Push-Based_KV_Transfer_to_Improve_TTFT_and_TPOT_for_Disaggregated_Inference_in_vLLM_summary.md) | [vLLM 官方博客](https://vllm.ai/blog/2026-10-14-nixl-push-connector) |
 | Super-agent 设计探索：迈向更自主的 Agent 系统 | [中文工程解读（含 Dot 对照与人工干预讨论）](Super-agent_设计探索_迈向更自主的_Agent_系统_summary.md) | [DeepSeek 官方文章](https://zhuanlan.zhihu.com/p/2099987320443237060) |
+| DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation | [中文解读（含 MTP 对照）](DSpark_Confidence-Scheduled_Speculative_Decoding_with_Semi-Autoregressive_Generation_summary.md) | [arXiv 2607.05147v1](https://arxiv.org/abs/2607.05147v1) |
 
 ## 历史对话回补核对（2026-11-09）
 
