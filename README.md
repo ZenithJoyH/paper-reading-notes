@@ -17,6 +17,8 @@
 | Push-Based KV Transfer to Improve TTFT and TPOT for Disaggregated Inference in vLLM | [中文工程解读](Push-Based_KV_Transfer_to_Improve_TTFT_and_TPOT_for_Disaggregated_Inference_in_vLLM_summary.md) | [vLLM 官方博客](https://vllm.ai/blog/2026-10-14-nixl-push-connector) |
 | Super-agent 设计探索：迈向更自主的 Agent 系统 | [中文工程解读（含 Dot 对照与人工干预讨论）](Super-agent_设计探索_迈向更自主的_Agent_系统_summary.md) | [DeepSeek 官方文章](https://zhuanlan.zhihu.com/p/2099987320443237060) |
 | DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation | [中文解读（含 MTP 对照）](DSpark_Confidence-Scheduled_Speculative_Decoding_with_Semi-Autoregressive_Generation_summary.md) | [arXiv 2607.05147v1](https://arxiv.org/abs/2607.05147v1) |
+| DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression | [模型架构分析（含 CED/CSA2 图解、890 B/token 推导与参考实现差异）](DeepSeek-V4.1-Flash_Pushing_the_Limits_of_KV_Cache_Compression_summary.md) | [技术报告](https://arxiv.org/html/2609.19969v1) |
+| GLM-5.4: Toward Generalized Coding with Our First Loop Transformer | [模型架构分析（共享层循环、门控更新、双路 KV 与索引复用）](GLM-5.4_Toward_Generalized_Coding_with_Our_First_Loop_Transformer_summary.md) | [Z.ai 官方发布文](https://z.ai/blog/glm-5.4) |
 
 ## 历史对话回补核对（2026-11-09）
 
