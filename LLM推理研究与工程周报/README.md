@@ -21,6 +21,8 @@
 
 ## 历史期次
 
+- [2026-12-04：推测验证预算、逐请求退化与两类KV压缩](LLM推理研究与工程周报_2026-12-04.md)。论文笔记：[Cadence](论文笔记/2026-12-04/Cadence_Regulating_the_Speculation_Externality_in_LLM_Serving_summary.md)、[SealKV](论文笔记/2026-12-04/SealKV_Accurate_Low-Bit_KV_Compression_for_Faster_LLM_Inference_summary.md)、[KVSeal](论文笔记/2026-12-04/KVSeal_Serving_Long-Context_LLMs_with_Losslessly_Compressed_KV_Caches_summary.md)。首次采用固定周五09:30截止，另完成上期75秒空档的有边界补查；记录见本期正文。
+
 - [2026-10-14：双向 KV 传输与分层缓存性能建模](LLM推理研究与工程周报_2026-10-14.md)；论文笔记：[分层 KV 缓存性能建模](原文/2026-10-14/Compositional_Performance_Modeling_of_LLM_Inference_Clusters_with_Hierarchical_KV_Caching_summary.md)。
 
 - [2026-10-16：Push KV、推测验证与调度评测](LLM推理研究与工程周报_2026-10-16.md)；论文笔记：[BLIS](原文/2026-10-16/Simulate_Before_You_Scale_High-Fidelity_LLM_Inference_Planning_Without_GPUs_summary.md)、[KV-Repurpose](原文/2026-10-16/KV-Repurpose_A_Testbed_for_Evaluating_Non-Prefix_KV-Cache_Reuse_summary.md)、[MultiAlloc（备选）](原文/2026-10-16/MultiAlloc_Budget-Aware_Precision_Allocation_for_KV_Cache_Quantization_summary.md)。2026-11-09 回补自适应验证的历史追问与教学例子；QPS／并发补充见 [Push 专篇](../Push-Based_KV_Transfer_to_Improve_TTFT_and_TPOT_for_Disaggregated_Inference_in_vLLM_summary.md)。
