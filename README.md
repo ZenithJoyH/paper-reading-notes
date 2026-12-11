@@ -12,6 +12,7 @@
 
 | 论文 | 阅读笔记 | 原文 |
 | --- | --- | --- |
+| TLE-Lite, TLE-Struct, and TLE-Raw（FlagTree 技术文档） | [TLE 三层设计、原语与后端清单、上游 Triton 对照及 MetaX 扩展路径](TLE-Lite_TLE-Struct_and_TLE-Raw_summary.md) | [FlagTree 官方文档](https://docs.flagos.io/projects/FlagTree/en/latest/FlagTree_overview/compilation_architecture/features-tle.html) |
 | RadiK: Scalable and Optimized GPU-Parallel Radix Top-K Selection | [中文解读](RadiK_Scalable_and_Optimized_GPU-Parallel_Radix_Top-K_Selection_summary.md) | [arXiv 2501.14336](https://arxiv.org/abs/2501.14336) |
 | LoRA: Low-Rank Adaptation of Large Language Models | [中文解读](LoRA_Low-Rank_Adaptation_of_Large_Language_Models_summary.md) | [arXiv 2106.09685v2](https://arxiv.org/abs/2106.09685v2) |
 | Push-Based KV Transfer to Improve TTFT and TPOT for Disaggregated Inference in vLLM | [中文工程解读](Push-Based_KV_Transfer_to_Improve_TTFT_and_TPOT_for_Disaggregated_Inference_in_vLLM_summary.md) | [vLLM 官方博客](https://vllm.ai/blog/2026-10-14-nixl-push-connector) |
@@ -20,6 +21,7 @@
 | DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression | [模型架构分析（含 CED/CSA2 图解、890 B/token 推导与参考实现差异）](DeepSeek-V4.1-Flash_Pushing_the_Limits_of_KV_Cache_Compression_summary.md) | [技术报告](https://arxiv.org/html/2609.19969v1) |
 | GLM-5.4: Toward Generalized Coding with Our First Loop Transformer | [模型架构分析（共享层循环、门控更新、双路 KV 与索引复用）](GLM-5.4_Toward_Generalized_Coding_with_Our_First_Loop_Transformer_summary.md) | [Z.ai 官方发布文](https://z.ai/blog/glm-5.4) |
 | FlashAttention 全版本演进：v1 → v4，从 IO 感知到算法-硬件协同设计 | [按版本组织的学习笔记（v1 基础、v2 online softmax、v3 异步、Blackwell TMA/TMEM 背景）](FlashAttention_全版本演进_v1_v4_从_IO_感知到算法-硬件协同设计_summary.md) | [技术文章](https://chengenbao.github.io/notes/flashattention/) |
+| 昇腾950 NPU架构白皮书 | [950PR 与 950DT 的规格、产品配置与 Prefill 定位](昇腾950_NPU架构白皮书_summary.md) | [华为白皮书](https://public-download.obs.cn-east-2.myhuaweicloud.com/ascend/%E6%98%87%E8%85%BE950%20NPU%E6%9E%B6%E6%9E%84%E7%99%BD%E7%9A%AE%E4%B9%A6.pdf) |
 
 ## 历史对话回补核对（2026-11-09）
 
@@ -61,6 +63,7 @@
 
 ## 工程专题
 
+- [模型推理中的 AllReduce 与 All-to-All](模型推理中的_AllReduce_与_All-to-All_summary.md)：TP 部分和规约、MoE EP 的 token 交换、关闭 custom AllReduce 的实际含义，以及 AllGather/ReduceScatter 与实现边界；含 MPI/P2P 测试覆盖、机间 GPU↔网卡↔网络链路、显存 RDMA 直传与主机中转。
 - [CUDA Graphs](CUDA_Graphs_summary.md) · 捕获、实例化、重放与分桶，含两轮 LLM decode 的 KV 页表更新及算子捕获边界。[NVIDIA CUDA Programming Guide](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/cuda-graphs.html)
 - [Fused Moe](Fused_Moe_summary.md) · 路由索引、Triton 融合边界及验证建议。[飞书原文](https://jwolpxeehx.feishu.cn/docx/K7FRdL98DoDqiPxJcGpcOhOqnOb)
 - [Mistral Large 4：DCP 操作、延迟权衡与多die适用条件](LLM推理研究与工程周报/LLM推理研究与工程周报_2026-10-30.md)：补充日期 2026-11-11，沿用周报第 2 节。
