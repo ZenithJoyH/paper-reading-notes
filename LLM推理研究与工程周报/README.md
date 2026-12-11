@@ -21,6 +21,8 @@
 
 ## 历史期次
 
+- [2026-12-11：升级契约、路由波动、跨阶段HBM池与SSD协同](LLM推理研究与工程周报_2026-12-11.md)。论文笔记：[PressureCache](论文笔记/2026-12-11/Understanding_the_Effectiveness_and_Limitations_of_Resource-Aware_Routing_in_LLM_Serving_summary.md)、[UnifiedKV](论文笔记/2026-12-11/UnifiedKV_Cross-Phase_KV_Pooling_for_Disaggregated_Sparse_LLM_Serving_summary.md)、[MFlashKV](论文笔记/2026-12-11/MFlashKV_LLM_Model_and_Storage_Infrastructure_Co-Design_for_High-Performance_Sparse_Attention_Serving_summary.md)。另核对SGLang1.0、vLLM0.35、Ascend维护版及sleep工程分析；固定窗口连续，无新增空档。
+
 - [2026-12-04：推测验证预算、逐请求退化与两类KV压缩](LLM推理研究与工程周报_2026-12-04.md)。论文笔记：[Cadence](论文笔记/2026-12-04/Cadence_Regulating_the_Speculation_Externality_in_LLM_Serving_summary.md)、[SealKV](论文笔记/2026-12-04/SealKV_Accurate_Low-Bit_KV_Compression_for_Faster_LLM_Inference_summary.md)、[KVSeal](论文笔记/2026-12-04/KVSeal_Serving_Long-Context_LLMs_with_Losslessly_Compressed_KV_Caches_summary.md)。首次采用固定周五09:30截止，另完成上期75秒空档的有边界补查；记录见本期正文。
 
 - [2026-10-14：双向 KV 传输与分层缓存性能建模](LLM推理研究与工程周报_2026-10-14.md)；论文笔记：[分层 KV 缓存性能建模](原文/2026-10-14/Compositional_Performance_Modeling_of_LLM_Inference_Clusters_with_Hierarchical_KV_Caching_summary.md)。
