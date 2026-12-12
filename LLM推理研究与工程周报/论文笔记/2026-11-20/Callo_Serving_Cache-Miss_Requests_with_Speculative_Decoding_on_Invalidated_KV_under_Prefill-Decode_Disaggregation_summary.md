@@ -55,7 +55,13 @@ SWE-agent 1.1 在同一组 100 个 SWE-bench Verified 问题上录制轨迹，20
 
 当前实现要求 TP1、两侧相同 block size，重映射 kernel 要求 BF16 KV。其他 dtype、TP/EP、多机网络不是已验证能力。混合滑窗模型按 KV group 管理，不表示任意线性状态模型都受支持。新聊天模板或编辑策略可能降低接受率。候选草稿可能边读边被精确状态覆盖，最终输出的合法性依赖通知、验证和回滚链条正确。
 
-代码和完整环境尚未核得，无法提供可直接运行的作者复现命令。原文 BF16 KV、H200/NVLink 测量不支持推断国产平台的数值收益。应保留“真机实现约束”和“设计可以扩展”之间的区别。[附录 C](https://arxiv.org/html/2611.18459v1#A3)
+2026-12-12 至 12-13 重查[版本记录](https://arxiv.org/abs/2611.18459)及[实现附录 C](https://arxiv.org/html/2611.18459v1#A3)，可查版本仍为 v1。按题名、编号、作者与 Callo-Stream 检索论文关联网页及 GitHub 仓库、提交记录，未核得作者的 vLLM 改动、完整环境或两卡服务原始日志。检索范围有限，无法据此确定其他发布渠道的状态。原文 BF16 KV、H200/NVLink 测量不支持推断国产平台的数值收益。
+
+### 第三方离线实现能验证什么
+
+[tatra-labs/stale-kv 固定提交 4e0dd10](https://github.com/tatra-labs/stale-kv/tree/4e0dd1048b6e98236ee432007ae02aec5d0c914d)提供独立的小模型实验。它在单张 RTX 5060 Laptop GPU 上使用 BF16 Qwen3-0.6B 和 1.7B，按 SWE-smith 轨迹模拟观测遮蔽。可对照[临时 KV 构造](https://github.com/tatra-labs/stale-kv/blob/4e0dd1048b6e98236ee432007ae02aec5d0c914d/stale_kv/kv.py)与[离线验证](https://github.com/tatra-labs/stale-kv/blob/4e0dd1048b6e98236ee432007ae02aec5d0c914d/stale_kv/measure.py)，检查 key 重旋转、精确 KV 验证以及固定选择和并列最大值两种接受规则。
+
+本次抽查了 [0.6B L5 的首条逐请求记录](https://github.com/tatra-labs/stale-kv/blob/4e0dd1048b6e98236ee432007ae02aec5d0c914d/results/acceptance/Qwen3-0.6B-L5.jsonl#L1)与[汇总](https://github.com/tatra-labs/stale-kv/blob/4e0dd1048b6e98236ee432007ae02aec5d0c914d/results/summary.json)。仓库报告这组 200 条 miss 请求中，32-token 窗口全部被接受的比例为重旋转后 21.5%、不重旋转 9.0%、用精确 KV 起草 73.0%。提前结束的回复只要求到结束为止全部接受。该对照适合检查位置修正的作用，模型和轨迹均不同于原论文。[服务模拟器](https://github.com/tatra-labs/stale-kv/blob/4e0dd1048b6e98236ee432007ae02aec5d0c914d/stale_kv/sim.py)给出建模结果，不能据此确认双卡传输、回滚或服务时延。本次未重算全量日志，未运行实验。
 
 ## 对异构推理测试优化的启发
 

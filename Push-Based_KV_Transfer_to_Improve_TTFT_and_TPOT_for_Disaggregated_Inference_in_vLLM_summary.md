@@ -8,7 +8,7 @@
 - [原文](https://vllm.ai/blog/2026-10-14-nixl-push-connector)。
 - [v0.29.0 设计文档](https://docs.vllm.ai/en/v0.29.0/design/nixl_kv_push_connector/)。本文采用与博客实验对应的版本，避免把 latest 的新增兼容能力混入实验结论。
 - [v0.29.0 worker 源码](https://github.com/vllm-project/vllm/blob/v0.29.0/vllm/distributed/kv_transfer/kv_connector/v1/nixl/push_worker.py)，已读取该 tag 的原始源码。
-- [作者给出的 benchmark PR #57567](https://github.com/vllm-project/vllm/pull/57567)。博客引用 PR 分支，未将其当作固定不可变提交。
+- [作者给出的 benchmark PR #57567](https://github.com/vllm-project/vllm/pull/57567)。原文引用 PR 分支。12-12 至 12-13 复核了下文的博客附件和底层脚本提交。
 
 除明确标注“推断”“建议”或“教学示例”的部分外，机制来自上述一手资料。性能数字为作者公开实测，本文没有进行独立硬件复现。
 
@@ -124,6 +124,18 @@ P 将 KV WRITE 到对应 D TP ranks。D 统计预期写入它的 producer ranks 
 教学示例：如果系统处于稳态，平均到达率及完成率均为 8 请求／秒，每个请求从发送到完成平均 2 秒，则同一统计边界内平均未完成请求数约为 `8×2=16`。这 16 个请求不必同时进入一次模型前向；一部分可以排队。该计算是平均量关系，不是瞬时并发保证，也不是本文实测。
 
 如果持续发送 8 请求／秒而系统完成率低于 8，队列会积累，就不能按稳定的 2 秒响应时间推定并发一直为 16。固定并发压测与固定到达率压测也不同：前者通常在请求完成后补发，后者按设定节奏发起。报告时应分别记录发起率、完成率、在途请求和引擎调度上限。[vLLM 参数定义](https://docs.vllm.ai/en/v0.29.0/configuration/engine_args/#--max-num-seqs)
+
+### 脚本如何产生图中的点
+
+博客静态资源地址曾返回 404。在[官方仓库原合并提交](https://github.com/vllm-project/vllm-project.github.io/tree/9ad9a031f2ce562c23697df25365c5b620662614/assets/repro/2026-10-14-nixl-push-connector)找回了服务、扫参、清理和绘图四个附件。复现需要配合[底层 benchmark 脚本](https://github.com/vllm-project/vllm/blob/8fa24d93c167c35cb9a5756120a7117d5722a794/examples/disaggregated/disaggregated_serving/disagg_kv_push_pull_benchmark.sh)阅读。只运行后者的默认配置会漏掉 8 QPS 和长输入扫描。
+
+| 项目 | 直接使用底层默认值 | 博客 run_sweep.sh 的设置 |
+| --- | --- | --- |
+| 输入长度 | 2048 | 1024、2048、4096、8192、16384。Sonnet 前缀参数 50，输出目标 128 |
+| 到达率 | 1、2、4 QPS | 1、2、4、8 QPS |
+| 重复 | 1 遍 | 每点计划 100 请求 × 10 遍，D 端关闭前缀缓存 |
+
+`plot_push_vs_pull.py` 按传输模式、到达率、输入长度分组，对各轮的 mean_ttft_ms 和 mean_tpot_ms 再取平均。各轮成功数不一致时，这个值可能不同于合并所有请求后的均值。输出长度未纳入分组键，不同输出长度的结果应分开存放。尚未取得原始逐轮 JSON 核对有效样本数，未执行实验。
 
 ### 关键结果
 
