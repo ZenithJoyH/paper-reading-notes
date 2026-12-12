@@ -1,0 +1,13 @@
+{
+  "id": "llm-2",
+  "kind": "cron",
+  "status": "ACTIVE",
+  "model": "gpt-6-astra",
+  "reasoning_effort": "high",
+  "checked_on": "2026-12-13",
+  "updated_at_beijing": "2026-12-12T23:59:34.693+08:00",
+  "schedule": "每周五北京时间09:30",
+  "prompt_file": "automations/llm-2.2026-12-12.prompt.md",
+  "prompt_sha256": "c41edc820cc0db04df0fcb800219c13866716d5ca1aafa836532bbd47d612e71",
+  "verified_equal_to_local_configuration": true
+}

@@ -1,0 +1,71 @@
+{
+  "checked_on": "2026-12-13",
+  "scope": "北京时间 2026-12-13 核对项目 Markdown 内联链接中指向 github.com 或 raw.githubusercontent.com 的 main、master 路径，按原 URL 去重。通过 GitHub 以分支名解析提交，再按该提交读取文件首行或列出目录。只记录本次目标可访问性，不能据此推定历史取材版本、内容未变或工程验证结果。",
+  "links": {
+    "https://github.com/ggml-org/ggml/blob/master/docs/gguf.md": {
+      "commit": "4b326040f9303c302abf1ab9703261be2286b167",
+      "pinned_url": "https://github.com/ggml-org/ggml/blob/4b326040f9303c302abf1ab9703261be2286b167/docs/gguf.md",
+      "verification": "已核对 master 分支提交，按该提交确认文件可读。"
+    },
+    "https://github.com/llm-d/llm-d-router/tree/main/pkg/epp/framework/plugins/flowcontrol/usagelimits/softreflectiveceiling": {
+      "commit": "69d5ca5dbf06c57ef1ca5b429e61ed5d926a6d8d",
+      "pinned_url": "https://github.com/llm-d/llm-d-router/tree/69d5ca5dbf06c57ef1ca5b429e61ed5d926a6d8d/pkg/epp/framework/plugins/flowcontrol/usagelimits/softreflectiveceiling",
+      "verification": "已核对 main 分支提交，按该提交确认目录含 3 项。"
+    },
+    "https://github.com/llm-d/llm-d-router/tree/main/pkg/epp/framework/plugins/requestcontrol/admitter/probabilisticadmitter": {
+      "commit": null,
+      "pinned_url": null,
+      "verification": "原目录在 main 分支当前提交返回 HTTP 404。该提交的完整目录树中，同名目录位于 pkg/epp/framework/plugins/requesthandling/admitter/probabilisticadmitter，未认定历史版本或实现相同。"
+    },
+    "https://github.com/MetaX-MACA/vLLM-metax/blob/master/docs/release/0.29.0/zh.md": {
+      "commit": "2103053949326ce5f14777691fe385cd845ddf8c",
+      "pinned_url": "https://github.com/MetaX-MACA/vLLM-metax/blob/2103053949326ce5f14777691fe385cd845ddf8c/docs/release/0.29.0/zh.md",
+      "verification": "已核对 master 分支提交，按该提交确认文件可读。"
+    },
+    "https://github.com/NVIDIA/cuda-samples/blob/master/python/4_DistributedComputing/simpleP2P/README.md": {
+      "commit": "0ec046d5e99d7214cc8e9fbac2cc1e66f3019878",
+      "pinned_url": "https://github.com/NVIDIA/cuda-samples/blob/0ec046d5e99d7214cc8e9fbac2cc1e66f3019878/python/4_DistributedComputing/simpleP2P/README.md",
+      "verification": "已核对 master 分支提交，按该提交确认文件可读。"
+    },
+    "https://github.com/NVIDIA/cutlass/blob/main/CHANGELOG.md": {
+      "commit": "4c307811cae344367ea98073ae871383bc20cc75",
+      "pinned_url": "https://github.com/NVIDIA/cutlass/blob/4c307811cae344367ea98073ae871383bc20cc75/CHANGELOG.md",
+      "verification": "已核对 main 分支提交，按该提交确认文件可读。"
+    },
+    "https://github.com/NVIDIA/cutlass/blob/main/examples/cute/tutorial/blackwell/04_mma_tma_2sm_sm100.cu": {
+      "commit": "4c307811cae344367ea98073ae871383bc20cc75",
+      "pinned_url": "https://github.com/NVIDIA/cutlass/blob/4c307811cae344367ea98073ae871383bc20cc75/examples/cute/tutorial/blackwell/04_mma_tma_2sm_sm100.cu",
+      "verification": "已核对 main 分支提交，按该提交确认文件可读。"
+    },
+    "https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/tensor_parallel/layers.py": {
+      "commit": "f6b3229a0192d540d9006d87603584480102c627",
+      "pinned_url": "https://github.com/NVIDIA/Megatron-LM/blob/f6b3229a0192d540d9006d87603584480102c627/megatron/core/tensor_parallel/layers.py",
+      "verification": "已核对 main 分支提交，按该提交确认文件可读。"
+    },
+    "https://github.com/ROCm/mori/blob/main/src/umbp/doc/pure-ssd-mode.md": {
+      "commit": "f3d4ec67402e166cedf0aeda81e12d8dd855af1e",
+      "pinned_url": "https://github.com/ROCm/mori/blob/f3d4ec67402e166cedf0aeda81e12d8dd855af1e/src/umbp/doc/pure-ssd-mode.md",
+      "verification": "已核对 main 分支提交，按该提交确认文件可读。"
+    },
+    "https://github.com/taiga333/eval-kv-repurpose/blob/main/docs/environment_setup.md": {
+      "commit": "93cd392f8e0aed55518a36139e41282c0ff89940",
+      "pinned_url": "https://github.com/taiga333/eval-kv-repurpose/blob/93cd392f8e0aed55518a36139e41282c0ff89940/docs/environment_setup.md",
+      "verification": "已核对 main 分支提交，按该提交确认文件可读。"
+    },
+    "https://github.com/taiga333/eval-kv-repurpose/blob/main/docs/experiments.md": {
+      "commit": "93cd392f8e0aed55518a36139e41282c0ff89940",
+      "pinned_url": "https://github.com/taiga333/eval-kv-repurpose/blob/93cd392f8e0aed55518a36139e41282c0ff89940/docs/experiments.md",
+      "verification": "已核对 main 分支提交，按该提交确认文件可读。"
+    },
+    "https://github.com/vllm-project/vllm/blob/main/recipes/models/zai-org/GLM-5.3-Flash.yaml": {
+      "commit": "926d5b192cb02c7aa6d46535c6791408bf7fca71",
+      "pinned_url": "https://github.com/vllm-project/vllm/blob/926d5b192cb02c7aa6d46535c6791408bf7fca71/recipes/models/zai-org/GLM-5.3-Flash.yaml",
+      "verification": "已核对 main 分支提交，按该提交确认文件可读。"
+    },
+    "https://raw.githubusercontent.com/vllm-project/vllm-project.github.io/main/assets/figures/2026-10-18-encoder-disaggregation-epd/05-deepseek-v41-epd.csv": {
+      "commit": "2d431338cc2186a400556a260db10323ab5bb526",
+      "pinned_url": "https://raw.githubusercontent.com/vllm-project/vllm-project.github.io/2d431338cc2186a400556a260db10323ab5bb526/assets/figures/2026-10-18-encoder-disaggregation-epd/05-deepseek-v41-epd.csv",
+      "verification": "已核对 main 分支提交，按该提交确认文件可读。"
+    }
+  }
+}

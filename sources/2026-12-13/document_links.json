@@ -1,0 +1,214 @@
+{
+  "checked_on": "2026-12-13",
+  "scope": "按原始 URL 核对 30 个官方文档入口和 3 个 Hugging Face 配置或模型卡。sha256 覆盖收到的页面或固定 revision 的原始文件。页面可能含动态部分，不能将摘要变化等同于技术内容变化。anchor_in_html 仅检查静态 id/name。replacement_url 已核对目标段落存在。",
+  "links": {
+    "https://developer.metax-tech.com/api/client/document/preview/发布说明/MXMACA_发布说明/曦云C500系列/latest/split_files/新增特性及变更.html": {
+      "final_url": "https://developer.metax-tech.com/api/client/document/preview/%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/MXMACA_%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/%E6%9B%A6%E4%BA%91C500%E7%B3%BB%E5%88%97/latest/split_files/%E6%96%B0%E5%A2%9E%E7%89%B9%E6%80%A7%E5%8F%8A%E5%8F%98%E6%9B%B4.html",
+      "title": "2. 新增特性及变更 — 沐曦通用GPU MXMACA发布说明",
+      "sha256": "350b8a9e1f32f3e38b8236b284f21faa0b6bca0fe6090dd6948b9722c5fa0633",
+      "bytes": 152266
+    },
+    "https://docs.flagos.io/projects/FlagTree/en/latest/FlagTree_overview/compilation_architecture/features-tle.html": {
+      "final_url": "https://docs.flagos.io/projects/FlagTree/en/latest/FlagTree_overview/compilation_architecture/features-tle.html",
+      "title": "TLE-Lite, TLE-Struct, and TLE-Raw — FlagTree Documentation",
+      "sha256": "fb5240affce6532965feb9a881f515b882da1d36af0fa9b0182c08e6e746175b",
+      "bytes": 52828
+    },
+    "https://docs.flagos.io/projects/FlagTree/en/latest/FlagTree_overview/compilation_architecture/flagtree-extensible-framework.html": {
+      "final_url": "https://docs.flagos.io/projects/FlagTree/en/latest/FlagTree_overview/compilation_architecture/flagtree-extensible-framework.html",
+      "title": "FlagTree extensible framework — FlagTree Documentation",
+      "sha256": "0b8fbc31a225982dfbe87ae4ea74857d3fdb2be12a2781038fc7f480e281b87d",
+      "bytes": 42394
+    },
+    "https://docs.flagos.io/projects/FlagTree/en/latest/user_guide/use-tle-lite.html": {
+      "final_url": "https://docs.flagos.io/projects/FlagTree/en/latest/user_guide/use-tle-lite.html",
+      "title": "Use TLE-Lite — FlagTree Documentation",
+      "sha256": "88eb6797776688da4837d51432bf19ec0935dcbe9c8404bbc87d5e801fb44dc2",
+      "bytes": 144352
+    },
+    "https://docs.flagos.io/projects/FlagTree/en/latest/user_guide/use-tle-raw.html": {
+      "final_url": "https://docs.flagos.io/projects/FlagTree/en/latest/user_guide/use-tle-raw.html",
+      "title": "Use TLE-Raw — FlagTree Documentation",
+      "sha256": "e88564ddbf49e2a7cdb361bc4017c1f068180e7cc70da3b839a9da248182af0f",
+      "bytes": 74150
+    },
+    "https://docs.flagos.io/projects/FlagTree/en/latest/user_guide/use-tle-struct.html": {
+      "final_url": "https://docs.flagos.io/projects/FlagTree/en/latest/user_guide/use-tle-struct.html",
+      "title": "Use TLE-Struct — FlagTree Documentation",
+      "sha256": "251353a825851ce7fbad29e641b0b85026c302ed301d95422db156afd69d37ab",
+      "bytes": 164649
+    },
+    "https://docs.open-mpi.org/en/main/tuning-apps/accelerators/cuda.html": {
+      "final_url": "https://docs.open-mpi.org/en/main/tuning-apps/accelerators/cuda.html",
+      "title": "11.3.5. CUDA — Open MPI main documentation",
+      "sha256": "03293032ec7c720ad6519e209a496b44aef2091804b18515e15244da9a78c4c9",
+      "bytes": 72336
+    },
+    "https://docs.pytorch.org/docs/main/notes/cuda.html#cuda-graphs": {
+      "final_url": "https://docs.pytorch.org/docs/main/notes/cuda.html",
+      "title": "CUDA semantics — PyTorch main documentation",
+      "sha256": "e7ebb1d81f10a6f929da39c6c74431b55ced0db2e95bd79047ab0da482e0fd63",
+      "bytes": 517943,
+      "anchor_in_html": true
+    },
+    "https://docs.pytorch.org/docs/main/notes/cuda.html#graph-memory-management": {
+      "final_url": "https://docs.pytorch.org/docs/main/notes/cuda.html",
+      "title": "CUDA semantics — PyTorch main documentation",
+      "sha256": "e7ebb1d81f10a6f929da39c6c74431b55ced0db2e95bd79047ab0da482e0fd63",
+      "bytes": 517943,
+      "anchor_in_html": true
+    },
+    "https://docs.vllm.ai/en/latest/configuration/engine_args/#--disable-custom-all-reduce": {
+      "final_url": "https://docs.vllm.ai/en/latest/configuration/engine_args/",
+      "title": "Engine Arguments - vLLM",
+      "sha256": "9f47c9a0e2c94ae6a06ab114f977068adf663ac2eba08dbaba1813cdf8505556",
+      "bytes": 306210,
+      "anchor_in_html": false,
+      "replacement_url": "https://docs.vllm.ai/en/latest/configuration/engine_args/#-disable-custom-all-reduce-enable-custom-all-reduce"
+    },
+    "https://docs.vllm.ai/en/latest/design/attention_backends/": {
+      "final_url": "https://docs.vllm.ai/en/latest/design/attention_backends/",
+      "title": "Attention Backend Feature Support - vLLM",
+      "sha256": "f00cb72c74c8421c8dca364314dbccc5fc1d42c3544eb7b1f5382bbc69ccbd3a",
+      "bytes": 162581
+    },
+    "https://docs.vllm.ai/en/latest/design/fused_moe_modular_kernel/": {
+      "final_url": "https://docs.vllm.ai/en/latest/design/fused_moe_modular_kernel/",
+      "title": "Fused MoE Modular Kernel - vLLM",
+      "sha256": "745551ea1d3fbbb39028bc85c9d9350aac2fbfd6377344ffcf3aa50ead2aee4c",
+      "bytes": 172508
+    },
+    "https://docs.vllm.ai/en/latest/design/fused_moe_modular_kernel/#topkweightandreduce": {
+      "final_url": "https://docs.vllm.ai/en/latest/design/fused_moe_modular_kernel/",
+      "title": "Fused MoE Modular Kernel - vLLM",
+      "sha256": "745551ea1d3fbbb39028bc85c9d9350aac2fbfd6377344ffcf3aa50ead2aee4c",
+      "bytes": 172508,
+      "anchor_in_html": true
+    },
+    "https://docs.vllm.ai/en/latest/design/moe_kernel_features/": {
+      "final_url": "https://docs.vllm.ai/en/latest/design/moe_kernel_features/",
+      "title": "Fused MoE Kernel Features - vLLM",
+      "sha256": "7b79494e966dcd3123ffca415773e1ffe6551cd7eb5f1b53ed104e63bc88265e",
+      "bytes": 144810
+    },
+    "https://docs.vllm.ai/en/latest/design/nixl_kv_push_connector/": {
+      "final_url": "https://docs.vllm.ai/en/latest/design/nixl_kv_push_connector/",
+      "title": "NIXL push-mode KV transfer - vLLM",
+      "sha256": "9dd61b55a700ef266aea0bd736099b445a0bb8f928cab2903eec7392240a0eaf",
+      "bytes": 141113
+    },
+    "https://docs.vllm.ai/en/latest/features/disagg_encoder/": {
+      "final_url": "https://docs.vllm.ai/en/latest/features/disagg_encoder/",
+      "title": "Disaggregated Encoder - vLLM",
+      "sha256": "52396840677b281d79d3d4bb978e874c923589a74e03ecb02fc25c2ccb2ea5ef",
+      "bytes": 128957
+    },
+    "https://docs.vllm.ai/en/latest/features/disagg_prefill/": {
+      "final_url": "https://docs.vllm.ai/en/latest/features/disagg_prefill/",
+      "title": "Disaggregated Prefilling (experimental) - vLLM",
+      "sha256": "01d842788c550c73200f2400133205413e078185c565998cc44d628151b2cc80",
+      "bytes": 144106
+    },
+    "https://docs.vllm.ai/en/latest/features/quantization/": {
+      "final_url": "https://docs.vllm.ai/en/latest/features/quantization/",
+      "title": "Quantization - vLLM",
+      "sha256": "198c85742ea732206b0c296eee6c2fc430e9fa4956e70b50d742f1c0c874217a",
+      "bytes": 151277
+    },
+    "https://docs.vllm.ai/en/latest/features/quantization/#selecting-linear-backends-per-quantization": {
+      "final_url": "https://docs.vllm.ai/en/latest/features/quantization/",
+      "title": "Quantization - vLLM",
+      "sha256": "198c85742ea732206b0c296eee6c2fc430e9fa4956e70b50d742f1c0c874217a",
+      "bytes": 151277,
+      "anchor_in_html": false,
+      "replacement_url": "https://docs.vllm.ai/en/latest/features/quantization/#selecting-linear-backends"
+    },
+    "https://docs.vllm.ai/en/latest/serving/expert_parallel_deployment/": {
+      "final_url": "https://docs.vllm.ai/en/latest/serving/expert_parallel_deployment/",
+      "title": "Expert Parallel Deployment - vLLM",
+      "sha256": "0e420b9e81c1ae9a1154fb9ebd09a909c5d6de7574a7e51c6aa2b23e5962f173",
+      "bytes": 212624
+    },
+    "https://docs.vllm.ai/en/latest/serving/expert_parallel_deployment/#setup-steps": {
+      "final_url": "https://docs.vllm.ai/en/latest/serving/expert_parallel_deployment/",
+      "title": "Expert Parallel Deployment - vLLM",
+      "sha256": "0e420b9e81c1ae9a1154fb9ebd09a909c5d6de7574a7e51c6aa2b23e5962f173",
+      "bytes": 212624,
+      "anchor_in_html": true
+    },
+    "https://docs.vllm.ai/en/stable/api/vllm/config/compilation/#vllm.config.compilation.CompilationConfig.splitting_ops": {
+      "final_url": "https://docs.vllm.ai/en/stable/api/vllm/config/compilation/",
+      "title": "compilation - vLLM",
+      "sha256": "4f249e9523936004b49cc6b8d63e03b654edb8e0a057817cc4dd80beff068803",
+      "bytes": 395329,
+      "anchor_in_html": true
+    },
+    "https://docs.vllm.ai/en/stable/api/vllm/v1/core/kv_cache_manager/": {
+      "final_url": "https://docs.vllm.ai/en/stable/api/vllm/v1/core/kv_cache_manager/",
+      "title": "kv_cache_manager - vLLM",
+      "sha256": "56a7cfeb9cce06b9094a3e5496740ce2906c10eee18a61024dd3b71546b6a864",
+      "bytes": 265258
+    },
+    "https://docs.vllm.ai/en/stable/api/vllm/v1/worker/gpu/block_table/": {
+      "final_url": "https://docs.vllm.ai/en/stable/api/vllm/v1/worker/gpu/block_table/",
+      "title": "block_table - vLLM",
+      "sha256": "6df1cc9953e866cce506036b141e97567652add5d8b44b35a030a28f1e8ec7ea",
+      "bytes": 143927
+    },
+    "https://docs.vllm.ai/en/stable/design/cuda_graphs/": {
+      "final_url": "https://docs.vllm.ai/en/stable/design/cuda_graphs/",
+      "title": "CUDA Graphs - vLLM",
+      "sha256": "02e628ac0f59a8e4ef82cc2207f5e8fa52d5e2c6e87d567b361158e292f3ae0a",
+      "bytes": 154598
+    },
+    "https://docs.vllm.ai/en/stable/design/cuda_graphs/#full-cuda-graph-capturing-warm-up": {
+      "final_url": "https://docs.vllm.ai/en/stable/design/cuda_graphs/",
+      "title": "CUDA Graphs - vLLM",
+      "sha256": "02e628ac0f59a8e4ef82cc2207f5e8fa52d5e2c6e87d567b361158e292f3ae0a",
+      "bytes": 154598,
+      "anchor_in_html": true
+    },
+    "https://docs.vllm.ai/projects/speculators/en/latest/user_guide/algorithms/decision_guide/": {
+      "final_url": "https://docs.vllm.ai/projects/speculators/en/latest/user_guide/algorithms/decision_guide/",
+      "title": "Decision Guide - Speculators Docs",
+      "sha256": "e7eb4508088ee5d040deef9b7ca8f7fc1d2b30950de762ac9b8c439285015344",
+      "bytes": 74562
+    },
+    "https://docs.vllm.ai/projects/speculators/en/latest/user_guide/algorithms/dflash/": {
+      "final_url": "https://docs.vllm.ai/projects/speculators/en/latest/user_guide/algorithms/dflash/",
+      "title": "Dflash - Speculators Docs",
+      "sha256": "fbe3def6050fa5fe1edd79f4c3af41ef2a421173bdf25fa8913e0a8ced17ccaa",
+      "bytes": 76726
+    },
+    "https://docs.vllm.ai/projects/speculators/en/latest/user_guide/algorithms/dspark/": {
+      "final_url": "https://docs.vllm.ai/projects/speculators/en/latest/user_guide/algorithms/dspark/",
+      "title": "DSpark - Speculators Docs",
+      "sha256": "89ea200163c469c11bbb3ac5629d4bf04affd4cf6cf0cb0961f247e6871bc103",
+      "bytes": 77205
+    },
+    "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/raw/main/config.json": {
+      "commit": "60d8d70770c6776ff598c94bb586a859a38244f1",
+      "pinned_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/raw/60d8d70770c6776ff598c94bb586a859a38244f1/config.json",
+      "sha256": "b628e63398a645abc711d92207f8737dd8140f7a4ef1e0a5b3616019e0ddd818",
+      "bytes": 1749
+    },
+    "https://huggingface.co/nvidia/DeepSeek-V4-Flash-nvfp4-DSpark/blob/main/README.md": {
+      "commit": "ba3b12c9bb31c459af02e2162b00e5ef1fa05a1c",
+      "pinned_url": "https://huggingface.co/nvidia/DeepSeek-V4-Flash-nvfp4-DSpark/blob/ba3b12c9bb31c459af02e2162b00e5ef1fa05a1c/README.md",
+      "sha256": "a4ec267f1b3b4b37aa1c2ee8e2565b41ff7aa6ada2ff34ae72154d51a62ef675",
+      "bytes": 16739
+    },
+    "https://huggingface.co/zai-org/GLM-5/raw/main/config.json": {
+      "commit": "c183ef8c61faee82855eca1ed9bb3a9a7ce3b0b2",
+      "pinned_url": "https://huggingface.co/zai-org/GLM-5/raw/c183ef8c61faee82855eca1ed9bb3a9a7ce3b0b2/config.json",
+      "sha256": "308d3ceebe7bd9c2246d20550d5b793098dd03838d1e504f8236063ae152bcae",
+      "bytes": 1384
+    },
+    "https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi250.html": {
+      "final_url": "https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi250.html",
+      "title": "AMD Instinct MI250 / MI250X — AMD Instinct Customer Acceptance Guide",
+      "sha256": "cedac04b25f06d5c652a0f2c4ba9e4f66d360e5b756aa70ed799df9ff170ec15",
+      "bytes": 63807
+    }
+  }
+}
