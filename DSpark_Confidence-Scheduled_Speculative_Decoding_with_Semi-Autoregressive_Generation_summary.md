@@ -86,7 +86,7 @@ vLLM 的 GLM-5.3-Flash 官方 recipe 使用 `{"method":"mtp","num_speculative_to
 
 ## 实验结果
 
-- **离线草稿质量。** Qwen3 系列与 Gemma4-12B 上关闭置信度调度，固定草稿长度，与 DFlash、Eagle3 比较平均接受长度。以 Qwen3-4B 为例，GSM8K 上 DSpark、DFlash、Eagle3 分别为 6.11、5.40、5.14，Alpaca 分别为 3.54、2.96、2.26。任务对接受长度有明显影响。[论文第 4 节及表 1](https://arxiv.org/html/2607.05147v1#S4)
+- **离线草稿质量。** Qwen3 系列与 Gemma4-12B 采用非思考模式，采样温度为 1.0。离线实验关闭置信度调度，DSpark 和 DFlash 的草稿块长为 7，Eagle3 的训练预测范围（TTT horizon）也设为 7。表 1 的平均接受长度 τ **计入目标模型给出的 1 个 bonus token**。以 Qwen3-4B 为例，GSM8K 上 DSpark、DFlash、Eagle3 分别为 6.11、5.40、5.14，Alpaca 分别为 3.54、2.96、2.26。这里的 6.11 表示一轮平均输出 6.11 个 token，其中约 5.11 个来自被接受的草稿。下文线上 DSpark-5 的草稿上限为 5，两个实验的配置不同。[论文 §4.1、脚注 4 与表 1](https://arxiv.org/html/2607.05147v1#S4.SS1)
 - **线上服务。** DeepSeek-V4-preview 的真实流量中，DSpark-5 对比原先的 MTP-1，在相近系统总吞吐下，Flash 的单用户生成速度提高 60%–85%，Pro 提高 57%–78%。这是草稿架构与验证调度一起上线后的系统级结果。[论文第 5.4 节](https://arxiv.org/html/2607.05147v1#S5.SS4)
 
 ## 局限性
@@ -98,4 +98,4 @@ vLLM 的 GLM-5.3-Flash 官方 recipe 使用 `{"method":"mtp","num_speculative_to
 
 - 原生 MTP 是辅助训练目标，也能提供推理草稿模块。DSpark 是面向推理的草稿架构与验证调度方案。
 - 两者都把草稿交给目标模型验证。DSpark 用一次并行骨干前向和轻量串行头生成较长草稿，再动态决定每条请求送验多少。
-- checkpoint 的 `mtp.*` 可能承载 DSpark 权重。区分两者时应看草稿结构和推理路径。
+- checkpoint 的 `mtp.*` 可能承载 DSpark 权重。区分两者时应看草稿结构和推理路径。可对照 [V4.1-Flash 的三层 DSpark 草稿](DeepSeek-V4.1-Flash_Pushing_the_Limits_of_KV_Cache_Compression_summary.md)和 [Cadence 的多请求调度实验](LLM推理研究与工程周报/论文笔记/2026-12-04/Cadence_Regulating_the_Speculation_Externality_in_LLM_Serving_summary.md)。

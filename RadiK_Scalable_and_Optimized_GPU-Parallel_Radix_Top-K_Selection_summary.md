@@ -8,7 +8,7 @@ RadiK 的核心是把基数选择（Radix Select）做成可扩展的 GPU top-k 
 - **作者**：Yifei Li、Bole Zhou、Jiejing Zhang、Xuechao Wei、Yinghan Li、Yingda Chen；主要来自阿里巴巴。
 - **年份**：论文标明发表于 ICS 2024；所提供 PDF 是 2025 年 1 月 24 日的 arXiv v1。
 - **来源**：第 38 届 ACM International Conference on Supercomputing，arXiv:2501.14336。
-- **论文网页**：[arXiv 2501.14336](https://arxiv.org/abs/2501.14336)。
+- **论文网页**：[arXiv 2501.14336v1](https://arxiv.org/abs/2501.14336v1)。
 - **阅读定位**：GPU 算法与性能优化论文，不涉及训练新的神经网络。
 
 2026-12-01 元数据整理：保留原文版本与页码口径；原先用户提供的本地 PDF 绝对路径未保留，本次在 Downloads 的对应编号/标题检索也未定位到附件，不能补造源路径或文件哈希。阅读入口仍使用上述固定 arXiv 版本。

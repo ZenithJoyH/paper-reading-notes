@@ -100,7 +100,7 @@ Prefill 和 decode 都可能执行上述通信。小批 decode 通常更敏感�
 
 ## 5. 为什么部署命令经常关闭 AllReduce
 
-先核对完整参数名。常见的 vLLM 参数是 `--disable-custom-all-reduce`，其中 `custom` 是关键：它关闭框架的自定义 AllReduce 内核，官方文档说明回退到 NCCL，必要的跨卡规约仍然执行。不能把用户口头说的“disable all reduce”直接解释为这个参数；其他框架或厂商分支中真正名为 `--disable-all-reduce` 的选项，应查对应版本的 help 与调用链。[vLLM 参数文档](https://docs.vllm.ai/en/latest/configuration/engine_args/#--disable-custom-all-reduce)
+先核对完整参数名。常见的 vLLM 参数是 `--disable-custom-all-reduce`，其中 `custom` 是关键：它关闭框架的自定义 AllReduce 内核，官方文档说明回退到 NCCL，必要的跨卡规约仍然执行。不能把用户口头说的“disable all reduce”直接解释为这个参数；其他框架或厂商分支中真正名为 `--disable-all-reduce` 的选项，应查对应版本的 help 与调用链。[vLLM 参数文档](https://docs.vllm.ai/en/latest/configuration/engine_args/#-disable-custom-all-reduce-enable-custom-all-reduce) · [v0.35.0 参数定义](https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/config/parallel.py#L382-L383)
 
 ### 数学操作与实现后端是两层事情
 

@@ -279,7 +279,7 @@ tle.require_tle(needed)  # 声明不支持时抛出 TLEUnsupportedPrimitiveError
 
 当前上游虽导出 `tl.slice`，该对象是索引描述类型；`tensor.__getitem__` 仅接受完整的 `:` 和 `None` 等已实现形式，不能据此认为 `x[64:96]` 这样的任意范围切片已可用。本节仅讨论传统 `triton.language`；Gluon 等其他编程接口的能力需要分别核对。
 
-**教学代码片段（未做设备编译验证）：** 假定 JIT kernel 内的 `x` 是 shape 为 `[128]` 的 block tensor，取第 2 个、长度 32 的子 tile，即逻辑元素 64～95：
+**教学代码片段（未做设备编译验证）：** 假定 JIT kernel 内的 `x` 是 shape 为 `[128]` 的 block tensor，每个 tile 长 32。下面取编号为 2 的 tile。编号从 0 开始，因此它是第 3 块，对应逻辑元素 64～95。
 
 ```python
 # 上游 Triton 的一种表达

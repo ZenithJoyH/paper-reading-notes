@@ -107,6 +107,18 @@ $$
 
 优先比较“评分＋局部 Top-k 后合并”以及“主 Sparse MLA 内部融合”，再按小 shape 评估全融合。减小 K、近似检索、跨 query/层复用选集属于算法变更，应与保持相同选集的 kernel 优化分开。
 
-PPU 的 [FlagTree #1502](https://github.com/flagos-ai/FlagTree/pull/1502) 与 [FlagGems-vllm #1049](https://github.com/flagos-ai/FlagGems-vllm/pull/1049)提供了布局、预取、同步和 warp 分工参考。2026-12-01 官方 API 仍显示两者 open、未合并，head 分别为 `5761314bbb50bfbd9923667f88dd704c020a07ac`、`eaffe7d33a92eff29ae2259c7a0703385767aee6`。这不证明 MetaX 已支持相同原语或具有相同收益。跨平台实验继续归档在[工程项目的 MLA 分析](/Users/baai/Documents/ChatGPT/端到端推理优化/skills/key-operator-opt/references/operators/mla_attention/FEISHU_SUMMARY.md)，本笔记只保留机制与证据入口。
+PPU 的 [FlagTree #1502](https://github.com/flagos-ai/FlagTree/pull/1502) 与 [FlagGems-vllm #1049](https://github.com/flagos-ai/FlagGems-vllm/pull/1049)提供了布局、预取、同步和 warp 分工参考。2026-12-01 官方 API 仍显示两者 open、未合并，head 分别为 `5761314bbb50bfbd9923667f88dd704c020a07ac`、`eaffe7d33a92eff29ae2259c7a0703385767aee6`。
+
+**12-12 至 12-13 复核版本配对。** 两个 PR 均仍开放。保留以下三类证据，分别用于选择版本、构造回归和判断能否沿用性能数据。
+
+| 证据 | 可确认的结果 | 适用边界 |
+| --- | --- | --- |
+| [FlagTree #1502 测试说明](https://github.com/flagos-ai/FlagTree/pull/1502) | 明确写出 PPU-ZW810E、SDK 2.1.0、编译器 `5761314bb`。两套 KV 环形缓冲测试合计 887 通过，普通 Triton 路径 444 通过 | 12-12 可见的[编译器 head](https://github.com/flagos-ai/FlagTree/commit/bc89832ba15adeeea8d9d573ccead41170681256)已合入主线分支的更新。测试说明仍针对原编译器，不能据此认定新 head 通过 |
+| [算子 #1049](https://github.com/flagos-ai/FlagGems-vllm/pull/1049) | [算子 head](https://github.com/flagos-ai/FlagGems-vllm/commit/eaffe7d33a92eff29ae2259c7a0703385767aee6)与 12-01 相同，测试夹具切换默认手写环与 tle.pipe。性能表使用 BF16、HQ64、HKV1、DV512，图回放中位数，不清 L2 | 正文以当时两个 PR 的 head 描述组合，未给出每行对应的完整双 SHA。应固定算子，分别构建两版编译器，检查实际走到两套路径的形状、误差与完整调用耗时 |
+| [12-07 的性能反馈](https://github.com/flagos-ai/FlagTree/pull/1502#issuecomment-7475813151) | 反馈针对[另一算子 #911](https://github.com/flagos-ai/FlagGems-vllm/pull/911) 的 V32 通用 scale 分支。batch 64、prompt 16384，完整调用 0.559 → 1.095 ms，恢复局部指针加载重建行为后为 0.530 ms | 仅作为编译器回归用例。没有证据把这个降幅、回退或根因归给 #1049 |
+
+本次核对了 PR 正文、评论和 head 提交范围，未在设备上构建这两种组合。能力声明见 [TLE 笔记](TLE-Lite_TLE-Struct_and_TLE-Raw_summary.md)。
+
+跨平台实验继续归档在[相邻工程项目的 MLA 分析](../端到端推理优化/skills/key-operator-opt/references/operators/mla_attention/FEISHU_SUMMARY.md)，该链接需两份仓库位于同一父目录。PPU 的实现经验不能直接证明 MetaX 支持相同原语或具有相同收益。
 
 验证时固定 Q、KV、indices、scale 和数值契约，覆盖因果边界、分页、重复/无效索引、空段、尾块及不同头数。然后区分 Prefill/Decode/Mixed，测包含准备、主计算与 merge 的总延迟，再检查实际服务的 TTFT、TPOT/ITL、吞吐和图执行；本轮没有新增性能结论。

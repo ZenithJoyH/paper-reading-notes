@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPU 与 NPU 矩阵乘法教学演示</title>
 <style>:root{--foreground:#18222f;--border:#c9d3df;--viz-series-1:#176eb5;--font-size-base:16px;font:16px/1.65 system-ui,sans-serif;color:#18222f;background:#f6f8fb}body{max-width:1060px;margin:32px auto;padding:0 24px}h1{font-size:1.5rem}h3{margin:.3rem 0}.viz-row{display:flex;flex-wrap:wrap}.viz-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.btn{padding:8px 14px;border:1px solid #a9b8c9;border-radius:6px;background:white;color:#18222f;cursor:pointer}.btn:disabled{opacity:.45;cursor:default}.btn-primary{background:#176eb5;color:white}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:7px;border-bottom:1px solid #dce3eb}.text-small{font-size:.85rem;color:#526175}.tabular-nums{font-variant-numeric:tabular-nums}section{padding:14px;background:white;border:1px solid #dce3eb;border-radius:8px}code{font-family:ui-monospace,monospace}</style></head><body>
-<h1>同一个 2×2 矩阵乘法的两种组织方式</h1><p>左侧为朴素 SIMT 算术路径，右侧为输出驻留脉动阵列。两侧步骤不代表相同时间，不用于比较性能。</p>
+<h1>同一个 2×2 矩阵乘法的两种组织方式</h1><p>左侧为朴素 SIMT 算术路径，右侧为输出驻留脉动阵列。行列下标从 0 开始，T0 和左上角的 PE00 都负责 C[0,0]。两侧步骤不代表相同时间，不用于比较性能。</p>
 <div id="matmul-architecture">
   <div class="viz-row tabular-nums mm-inputs">
     <span>A = [1, 2; 3, 4]</span><span>B = [5, 6; 7, 8]</span><span>C = A × B</span>
@@ -64,12 +64,13 @@
 (() => {
   const root=document.getElementById('matmul-architecture');
   const el=id=>root.querySelector('#'+id);
-  const A=[[1,2],[3,4]],B=[[5,6],[7,8]],C=[[19,22],[43,50]];
+  const A=[[1,2],[3,4]],B=[[5,6],[7,8]];
+  const C=A.map(row=>B[0].map((_,j)=>row.reduce((sum,a,k)=>sum+a*B[k][j],0)));
   const labels=['初始化','读入 / 装入','读入 / 启动','乘加 / 节拍 1','读入 / 节拍 2','读入 / 节拍 3','乘加 / 节拍 4','写回'];
   const gcmd=['MOV rC, 0','LD rA, A[i,0]','LD rB, B[0,j]','FMA rC, rA, rB, rC','LD rA, A[i,1]','LD rB, B[1,j]','FMA rC, rA, rB, rC','ST C[i,j], rC'];
   const ncmd=['CLEAR / CONFIG','DMA_LOAD A_tile, B_tile','MATMUL A_tile, B_tile → C_tile','阵列执行中 · 节拍 1','阵列执行中 · 节拍 2','阵列执行中 · 节拍 3','阵列执行中 · 节拍 4','DMA_STORE C_tile'];
   const gd=['4 个线程各保留自己的寄存器。','同一 LD 指令，4 个线程按各自地址读取 A。','同一 LD 指令，4 个线程按各自地址读取 B。','4 个线程并行执行第一轮乘加。','rA 更新为下一轮数据；rC 保留部分和。','rB 更新为下一轮数据；rC 保留部分和。','同一 FMA 指令，4 个线程完成第二轮乘加。','各线程把 rC 写到自己负责的输出地址。'];
-  const nd=['每个 PE 的本地累加寄存器清零。','A、B 整块进入片上缓冲区。','启动矩阵引擎；输入按行、列错位注入。','只有 PE₁₁ 收到第一对匹配输入。','1 向右传、5 向下传；3 个 PE 同时乘加。','3 向右传、6 向下传；3 个 PE 同时乘加。','右下角完成；所有部分和一直保存在本地。','收集本地累加结果，经片上缓冲写回。'];
+  const nd=['每个 PE 的本地累加寄存器清零。','A、B 整块进入片上缓冲区。','启动矩阵引擎，输入按行、列错位注入。','只有 PE00 收到第一对匹配输入。','1 向右传、5 向下传，3 个 PE 同时乘加。','3 向右传、6 向下传，3 个 PE 同时乘加。','右下角的 PE11 完成最后一次乘加。','收集本地累加结果，经片上缓冲写回。'];
   let step=0;
   const saved=window.openai?.widgetState?.privateContent;
   if(Number.isInteger(saved?.step))step=Math.max(0,Math.min(7,saved.step));
@@ -81,7 +82,8 @@
     const svg=make('svg',{viewBox:`0 0 ${w} 270`,class:'mm-svg',role:'img','aria-label':`输出驻留脉动阵列，${step>=3&&step<=6?'节拍 '+(step-2):labels[step]}`});
     svg.append(make('title',{},'A 向右移动，B 向下移动，部分和驻留在各 PE 内'));
     const left=52,gap=32,cw=(w-left-gap-6)/2,ch=80,xs=[left,left+cw+gap],ys=[48,166];
-    const tick=step>=3?Math.min(4,step-2):0;
+    // 第 7 步已越过四个乘加节拍，保留本地和，所有输入与传递线路均空闲。
+    const tick=Math.max(0,step-2);
     function text(x,y,t,anchor='middle'){svg.append(make('text',{x,y,'text-anchor':anchor},t));}
     function wire(x1,y1,x2,y2,live,label,tx,ty){svg.append(make('line',{x1,y1,x2,y2,class:live?'mm-wire mm-live':'mm-wire'}));if(live){const d=5,ang=Math.atan2(y2-y1,x2-x1);svg.append(make('path',{d:`M ${x2-d*Math.cos(ang-.5)} ${y2-d*Math.sin(ang-.5)} L ${x2} ${y2} L ${x2-d*Math.cos(ang+.5)} ${y2-d*Math.sin(ang+.5)}`,class:'mm-wire mm-live'}));}if(label)text(tx,ty,label);}
     for(let i=0;i<2;i++){
@@ -103,9 +105,9 @@
     for(let i=0;i<2;i++)for(let j=0;j<2;j++){
       const k=tick-i-j-1,active=tick>0&&k>=0&&k<2;
       let sum=0;for(let z=0;z<2;z++)if(tick>=1+i+j+z)sum+=A[i][z]*B[z][j];
-      svg.append(make('rect',{x:xs[j],y:ys[i],width:cw,height:ch,class:active&&step<7?'mm-pe-active':'mm-pe'}));
-      const sub=['₁','₂'];text(xs[j]+cw/2,ys[i]+19,'PE'+sub[i]+sub[j]);
-      text(xs[j]+cw/2,ys[i]+41,active&&step<7?`${A[i][k]} × ${B[k][j]}`:'—');
+      svg.append(make('rect',{x:xs[j],y:ys[i],width:cw,height:ch,class:active?'mm-pe-active':'mm-pe'}));
+      text(xs[j]+cw/2,ys[i]+19,`PE${i}${j}`);
+      text(xs[j]+cw/2,ys[i]+41,active?`${A[i][k]} × ${B[k][j]}`:'—');
       text(xs[j]+cw/2,ys[i]+65,'本地和 '+sum);
     }
     host.append(svg);
@@ -120,10 +122,10 @@
     const body=el('mm-registers');body.replaceChildren();
     for(let i=0;i<2;i++)for(let j=0;j<2;j++){
       const tr=document.createElement('tr');
-      const vals=[`T${2*i+j} → C${i+1}${j+1}`,step<1?'—':A[i][step>=4?1:0],step<2?'—':B[step>=5?1:0][j],step>=6?C[i][j]:step>=3?A[i][0]*B[0][j]:0];
+      const vals=[`T${2*i+j} → C[${i},${j}]`,step<1?'—':A[i][step>=4?1:0],step<2?'—':B[step>=5?1:0][j],step>=6?C[i][j]:step>=3?A[i][0]*B[0][j]:0];
       vals.forEach((v,c)=>{const td=document.createElement('td');td.textContent=v;if((c===1&&[1,4].includes(step))||(c===2&&[2,5].includes(step))||(c===3&&[0,3,6].includes(step)))td.className='mm-hot';tr.append(td);});body.append(tr);
     }
-    const out=step===7?'外部输出 C = [19, 22; 43, 50]':'外部输出 C = [—, —; —, —]';
+    const out=step===7?`外部输出 C = [${C.map(row=>row.join(', ')).join('; ')}]`:'外部输出 C = [—, —; —, —]';
     el('mm-gout').textContent=out;el('mm-nout').textContent=out;
     drawArray();
   }

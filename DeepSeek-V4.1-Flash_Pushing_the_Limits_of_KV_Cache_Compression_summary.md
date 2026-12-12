@@ -43,7 +43,7 @@ DeepSeek-V4.1-Flash 是一个支持图文输入、文本输出的**多模态 MoE
 
 【原文】第 0–1 层是纯滑窗注意力；第 2–19 层是压缩比 m=2 的 CSA2，每 6 层一组、每组首层 Full、其余 5 层 Reuse；第 20–39 层是压缩比 m=1 的 CSA2，每 4 层一组：第 20 层 Full、第 24/28/32/36 层 Reindex、其余 Reuse。Engram 在第 1、14 层。DSpark 三个 draft 块对应层号 40–42，读取目标模型第 37–39 层的 hidden states。
 
-| 层号 | 注意力 | CSA2 模式 | 是否产出 KV | 是否产出索引 | 备注 |
+| 层号 | 注意力 | CSA2 模式 | 全局主 KV 与索引 K | Top-K 位置 | 备注 |
 | --- | --- | --- | --- | --- | --- |
 | 0–1 | SWA(128) | — | 否 | 否 | 纯局部注意力，无压缩 KV |
 | 2 | CSA2, m=2 | Full | ✅ | ✅ | encoder 第 1 组源头 |
@@ -64,7 +64,7 @@ DeepSeek-V4.1-Flash 是一个支持图文输入、文本输出的**多模态 MoE
 | 37–39 | CSA2, m=1 | Reuse | 复用 | 复用 | DSpark 读取这三层 hidden states |
 | 40–42 | DSpark draft | — | — | — | 3 个 draft 块，窗口 128，128 专家 top-3 |
 
-【解读】`kv_source_layers=[2,8,14,20]` 与 `index_source_layers=[2,8,14,20,24,28,32,36]` 解释了"谁真正写缓存"：主 KV 只有 4 个 Full 层产生；索引 K 也只有这 4 个 KV 源层拥有（参考实现中 `Indexer.owns_k = layer_id in kv_source_layers`），24/28/32/36 只是**重打分**、复用层 20 的索引 K 缓存。第 20 层同时是层次化索引器的候选池源头。
+【解读】`kv_source_layers=[2,8,14,20]` 与 `index_source_layers=[2,8,14,20,24,28,32,36]` 描述的是全局分支。**40 层各自计算局部 SWA KV**，只有 4 个 Full 层生成全局主 KV；索引 K 也只有这 4 个 KV 源层拥有（参考实现中 `Indexer.owns_k = layer_id in kv_source_layers`），24/28/32/36 只是**重打分**、复用层 20 的索引 K 缓存。第 20 层同时是层次化索引器的候选池源头。[报告图 4 与 §2.3.1](https://arxiv.org/html/2609.19969v1#S2.SS3)
 
 ## 4. CSA2：把 KV 从三个维度同时压缩
 
@@ -87,7 +87,7 @@ DeepSeek-V4.1-Flash 是一个支持图文输入、文本输出的**多模态 MoE
 | `compress_kv` | 层 2、8、14、20（KV 源层） | 512 维 main KV latent，生产格式为 RoPE 后 FP4 | 其所在组内所有层（本层也读自己刚写的） |
 | `index_k` | 同上（仅 `owns_k` 的层） | 128 维 indexer K，生产格式为 FP4、块大小 32 | 源层自身及使用该缓存的 Reindex 层 |
 | `topk_idxs` | 索引源层 2、8、14、20、24、28、32、36 | 每个 query 的 Top-512 位置（已加 SWA 偏移，-1 表示不可达） | 紧随其后的 Reuse 层 |
-| `candidates` | 仅层 20 | 每个 query 最多 16,384 个候选位置，参考实现用布尔掩码表示 | 解码器所有 Reindex 层 |
+| `candidates` | 仅层 20 | 每个 query 最多 16,384 个有效候选位置，参考实现用与打分张量同形的布尔掩码表示 | 解码器所有 Reindex 层 |
 
 两个实现细节值得注意：
 
@@ -104,27 +104,27 @@ DeepSeek-V4.1-Flash 是一个支持图文输入、文本输出的**多模态 MoE
 - 不碰任何共享通道。
 
 **层 2（Full，m=2）**
-1. 压缩器：每 2 个 token 的 hidden state 经 `wkv`/`wgate` 得到两组向量，softmax 权重加权求和 + RMSNorm → **1 条 pre-RoPE latent**（每 2 token 一条；N 个 token 得到 N/2 条）。
-2. 索引器（owns K）：把 latent 经 `wk → k_norm → 尾部 64 维 RoPE → FP4` 写成 indexer K；用本层 query 的 32 个索引头对**全部 N/2 条**压缩条目打分（relu × 头权重），取 Top-512，加 offset 后写入 `topk_idxs`。
+1. 压缩器：每 2 个 token 的 hidden state 经 `wkv`/`wgate` 得到两组向量，softmax 权重加权求和 + RMSNorm → **1 条 pre-RoPE latent**。从空前缀开始，N 个 token 形成 ⌊N/2⌋ 条完整条目，奇数长度的末位等待配对。
+2. 索引器（owns K）：把 latent 经 `wk → k_norm → 尾部 64 维 RoPE → FP4` 写成 indexer K；用本层 query 的 32 个索引头做批量打分（ReLU × 头权重）。因果掩码使第 i 个 query（i 从 1 起）只看见前 ⌊i/2⌋ 条，选出至多 512 条，加 offset 后写入 `topk_idxs`。
 3. 主 KV：给 latent 的尾部加 RoPE，按 16 通道一组 FP4 量化，写入 `compress_kv`。
 4. 注意力：本层 Q 对 **[SWA 的 ≤128 条  ‖  自己选中的 ≤512 条压缩条目]** 做一次 sparse attention（K 与 V 共用同一 latent），输出经分组低秩 `wo_a → wo_b`。
 
 **层 3–7（Reuse）**
 - 不建压缩器、不建索引器：直接读层 2 的 `compress_kv` 和 `topk_idxs`。
-- 仍计算 own Q 与 own SWA KV（保留逐层局部表达），注意力范围 = 自己的 128 滑窗 + 层 2 选中的同一批 512 条。
+- 仍计算 own Q 与 own SWA KV（保留逐层局部表达），注意力范围 = 自己的 128 滑窗 + 层 2 选中的同一批至多 512 条。
 - 报告的生产实现中，这几层是 kernel 最少的路径（prefill 15 个、decode 11 个）。
 
 **层 8–13、14–19**：重复"1 个 Full + 5 个 Reuse"的组结构。层 8、14 各自重新压缩、重新建 K、重新选 Top-512，覆盖共享槽位；层 14 额外挂 Engram。编码器的最后一层（0-indexed 层 19，即论文 1-indexed 的第 20 层）输出 H_{L/2}；CED 下解码器的全局 KV 正是由这份 hidden state 投影得到。
 
 **层 20（Full，m=1，decoder 首层）**
 - 压缩比 1：压缩器退化为逐 token 的线性投影 + RMSNorm，每个 token 一条 latent。
-- 索引器：own K 写入 `index_k`；对全部 N 条位置打分，取 Top-512；同时做**块级候选选择**——按 8 位置一块取块内最大分，选最多 2048 块，生成 16,384 个位置的 `candidates` 掩码；最后写入 `topk_idxs`。
+- 索引器：own K 写入 `index_k`；每个 query 在因果可见范围内选出至多 512 个位置。同时按每 8 个位置一块取块内最大分，选最多 2,048 块。单条长度为 N 的完整 prefill 中，参考实现的 `candidates` 掩码末维长 N，16,384 是每个 query 可选中的位置数上限；最后写入 `topk_idxs`。
 - 主 KV：写 `compress_kv`，这是解码器唯一的全局 KV 源。按报告，L20 的压缩器输入来自编码器末层。参考代码逐层调用 `Block.forward`，L20 将该块的注意力输入传给压缩器，见第 6 节的实现说明。
 
 **层 21–23（Reuse）**：读层 20 的 KV 与索引；自己算 Q 与 SWA KV。
 
 **层 24（Reindex）**
-- 复用层 20 的 `compress_kv` 与 `index_k`（不新建缓存、不写 KV）。
+- 复用层 20 的 `compress_kv` 与 `index_k`，只更新本层自己的局部 SWA KV。
 - 生产算法用自己的索引 Q 只给 `candidates` 池内位置打分。参考代码先计算全量分数，再把池外分数置为 −inf。两条路径都在候选池内选 Top-512，写入 `topk_idxs`。
 - 注意力用层 20 的 KV + 自己选的位置 → 与层 21–23 看到同一份 KV，但选的位置可以不同。
 
@@ -144,10 +144,10 @@ DeepSeek-V4.1-Flash 是一个支持图文输入、文本输出的**多模态 MoE
 一个 decode step 的读写顺序可概括为：
 
 ```
-L0–1   SWA ring buffer 追加 1 条 K/V
-L2     compressor 可能产出 1 条 latent → indexer 追加 1 条 index K → 写 main KV；topk=全量打分
+L0–39  各层更新本层 SWA 环形缓冲区，以下仅列全局分支
+L2     凑成一对时追加 index K 与 main KV，每步都对已有完整条目打分
 L3–7   读 L2 缓存与索引
-L8/14  同 L2
+L8/14  同 L2，L9–13 复用 L8
 L15–19 读 L14
 L20    每步产出 1 条 latent → 扫全量 → 建/更新候选池 → 写 KV、索引
 L21–23 读 L20
@@ -244,6 +244,8 @@ flowchart TD
 
 **首个 decode step。** Prefill 已从 p32768 的输出采样出 y1。下一次前向把 y1 放在 p32769，使它独自经过 L0–39，再采样 y2。L20 从 y1 的 L19 输出得到一个新位置的主 KV 和索引 K，原有 32,768 个位置继续有效。由于编码器 L2、L8、L14 每两个 token 才形成一条，y1 暂存在未配对状态，y2 被送入模型时才补齐这一组。 [技术报告 §2.2、§3.2.2](https://arxiv.org/html/2609.19969v1#S2.SS2) · [官方配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json)
 
+**候选池的实际大小。** 在[固定参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/inference/model.py)中，`select_candidate_blocks` 强制保留最新可见位置所在的块。处理 y1 时，L20 已有 32,769 个位置，最后一块仅有 1 个位置。若其余块分数均有效，选出的 2,048 块包含 `2,047 × 8 + 1 = 16,377` 个位置，布尔掩码却要覆盖 32,769 个位置。此例只说明参考实现的布局。
+
 **固定看 y1 这个 query。** L20 全量打分后，一边选自己的 Top-512，一边按块生成供四个 Reindex 层共用的候选池。L24 用自己的索引 Q 重新给池内位置打分，L25–27 直接沿用 L24 的选择。L28、L32、L36 分别为下一组重新选择，整段仍使用 L20 的缓存。
 
 ```mermaid
@@ -335,7 +337,15 @@ V4.1-Flash 增大了隐藏宽度、单专家宽度和专家总数，骨干参数
 
 ## 14. 参数账本
 
-【解读】按 config 与参考实现的模块形状逐项求和（与 HF 元数据 total ≈763B 对齐）：
+【解读】以下按主要矩阵估算数量级。官方骨干、条件记忆的标称规模和 HF 检查点统计分开列出。保留到小数位是为了复算各项，整表没有逐张量对账。
+
+**视觉分项复算（2026-12-12）。** 按[固定的 vision.py](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/inference/vision.py)和[配置快照](sources/2026-12-01/model_metadata.json)，令视觉宽度 d=1024、MLP 中间维 m=2816、语言宽度 h=5120。每个视觉块含 QKV 和输出矩阵、SwiGLU 的三个矩阵、注意力的 4d 偏置及两组 RMSNorm 权重。计入 patch 投影、末端 RMSNorm 和两层带偏置的 aligner，不含独立的图像特殊 token embedding。
+
+```text
+ViT     = (3 × 14² + 1)d + 32 × (4d² + 3dm + 6d) + d = 411,842,560
+aligner = (9d + 1)h + (h + 1)h                       =  73,410,560
+合计    = 485,253,120 个参数
+```
 
 | 组件 | 参数量 | 说明 |
 | --- | --- | --- |
@@ -344,11 +354,11 @@ V4.1-Flash 增大了隐藏宽度、单专家宽度和专家总数，骨干参数
 | MoE（40 层） | ≈545B | 384 路由 × 35.4M + 共享 35.4M + gate，约 13.63B/层 |
 | Compressor + Indexer | ≈62M | 仅 4 个 KV 源层 / 8 个索引源层 |
 | Token embedding + 输出头 | ≈1.3B | 129,280 × 5120 ×2（不绑定） |
-| 视觉编码器 + aligner | ≈0.33B | ViT 32 层 + 2 层 MLP |
+| 视觉编码器 + aligner | ≈0.485B | 32 层 ViT 与两层投影，见上式 |
+| **骨干小计（含视觉，不含 Engram/DSpark）** | **≈552B** | 上面各行显示值之和约 551.986B，与官方标称规模相符 |
+| Engram | 标称 196B | 按配置仅查表权重 `(384006168 + 384016682) × 256` 约 196.614B，另有投影等 |
 | DSpark（3 块） | ≈14.1B | draft 专用，128 专家 top-3 |
-| **骨干小计（含视觉，不含 Engram/DSpark）** | **≈552B** | 与官方"552B backbone"一致 |
-| Engram | 196B | 两个模块，主要参数在哈希表 |
-| **总计** | **≈762B** | HF 元数据 763B |
+| **检查点总量（HF 元数据）** | **763,205,315,794** | 独立读取的统计值，不能用取整后的各模块数字精确还原 |
 
 激活量估算：每层约 377M（6 个路由专家约 212M + 共享专家约 35.4M + 注意力约 126.6M + mHC 等）。乘以主要执行的层数得到 decode 约 15.1B、prefill 约 7.5B，为报告的 16B/8B 提供数量级解释。参数小计按主要矩阵近似，公开模型卡显示 763B。 [原版模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) · [1017 模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017)
 

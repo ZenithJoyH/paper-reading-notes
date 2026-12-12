@@ -120,4 +120,4 @@ NIXL、Mooncake、LMCache 不宜视作完全相同层级的互斥替代品。例
 
 当前文档提供 `--attention-backend`、`--linear-backend`、`--moe-backend`、`--all2all-backend` 等不同维度的选择接口。参数可用性以所安装版本为准，指定 Attention 后端也不代表同时指定了 Linear、MoE 与通信后端。
 
-来源：[Attention 选择规则](https://docs.vllm.ai/en/latest/design/attention_backends/)、[Linear 后端选择](https://docs.vllm.ai/en/latest/features/quantization/#selecting-linear-backends-per-quantization)、[MoE 后端](https://docs.vllm.ai/en/latest/design/moe_kernel_features/)。
+来源：[Attention 选择规则](https://docs.vllm.ai/en/latest/design/attention_backends/)、[Linear 后端选择](https://docs.vllm.ai/en/latest/features/quantization/#selecting-linear-backends)（[v0.35.0 配置与按量化方式覆盖规则](https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/config/kernel.py#L448-L482)）、[MoE 后端](https://docs.vllm.ai/en/latest/design/moe_kernel_features/)。
