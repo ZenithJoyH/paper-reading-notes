@@ -10,6 +10,8 @@ import re
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from snapshot_io import save_new
+
 
 def fetch(url):
     with urlopen(Request(url, headers={"User-Agent": "paper-reading-notes/1.0"}), timeout=45) as response:
@@ -21,6 +23,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
+    path = args.output_dir / "model_metadata.json"
+    if path.exists():
+        parser.error(f"snapshot already exists, choose another output directory: {path}")
     output = {"checked_at_utc": datetime.now(timezone.utc).isoformat(), "scope": "metadata_only", "huggingface": [], "modelscope": {}}
     for model in ("deepseek-ai/DeepSeek-V4.1-Flash", "deepseek-ai/DeepSeek-V4.1-Flash-1017"):
         metadata_url = f"https://huggingface.co/api/models/{model}"
@@ -54,9 +59,7 @@ def main():
             layer_counts[match.group(1)] += 1
     layer45 = {key: shard for key, shard in weight_map.items() if key.startswith("model.language_model.layers.45.")}
     output["modelscope"] = {"model": "metax-tech/GLM-5.3-Flash-W8A8", "listing_url": files_url, "files": saved_files, "text_config": {key: text_config.get(key) for key in ("num_hidden_layers", "num_nextn_predict_layers", "hidden_size", "architectures")}, "layer_tensor_counts": dict(sorted(layer_counts.items(), key=lambda pair: int(pair[0]))), "layer45_tensor_count": len(layer45), "layer45_shards": sorted(set(layer45.values())), "layer45_special_tensors": {key: value for key, value in layer45.items() if any(term in key for term in ("eh_proj", "enorm", "hnorm", "shared_head"))}}
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    path = args.output_dir / "model_metadata.json"
-    path.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n")
+    save_new(path, output)
     print(json.dumps({"output": str(path), "hf_revisions": [item["revision"] for item in output["huggingface"]], "modelscope_files": saved_files, "mtp": output["modelscope"]["text_config"], "layer45_tensor_count": len(layer45), "layer45_shards": sorted(set(layer45.values()))}, ensure_ascii=False))
 
 
